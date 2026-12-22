@@ -8,9 +8,9 @@ import {
 	inside,
 	frame,
 	solid,
-} from "./plateau-model.js?v=5";
-import { surface } from "./alpine.js?v=5";
-import { dusk, kit } from "./plateau-kit.js?v=5";
+} from "./plateau-model.js?v=5.1";
+import { surface } from "./alpine.js?v=5.1";
+import { dusk, kit } from "./plateau-kit.js?v=5.1";
 const { min, max, hypot, ceil, sin, cos } = Math;
 const ways = roads.filter((r) => !r.tunnel),
 	lots = parking.filter((p) => !p.under);

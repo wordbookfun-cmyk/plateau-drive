@@ -1,9 +1,9 @@
 import * as T from "/plateau-drive/three/build/three.module.js";
 import { RoundedBoxGeometry } from "/plateau-drive/three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { stations, apron } from "./highway-model.js?v=5";
-import { fuels } from "./fuel.js?v=5";
-import { kit, dusk, shopLighting, forecourtLighting } from "./plateau-kit.js?v=5";
-import { surface } from "./alpine.js?v=5";
+import { stations, apron } from "./highway-model.js?v=5.1";
+import { fuels } from "./fuel.js?v=5.1";
+import { kit, dusk, shopLighting, forecourtLighting } from "./plateau-kit.js?v=5.1";
+import { surface } from "./alpine.js?v=5.1";
 const graphite = 0x313336;
 const brand = "РОСНЕФТЬ",
 	yellow = 0xffbb02,

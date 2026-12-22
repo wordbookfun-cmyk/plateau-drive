@@ -1,7 +1,7 @@
-import {offset,fixture,bay,milling,zones} from "./road-control.js?v=5"
-import { sites } from "./sites.js?v=5";
-import {plateauContact,region,height as villageHeight} from "./plateau-model.js?v=5";
-import data from "./highway-data.js?v=5";
+import {offset,fixture,bay,milling,zones} from "./road-control.js?v=5.1"
+import { sites } from "./sites.js?v=5.1";
+import {plateauContact,region,height as villageHeight} from "./plateau-model.js?v=5.1";
+import data from "./highway-data.js?v=5.1";
 
 export const { points, start, bridges, turns, junctions } = data;
 export const length = points.at(-1)[0];

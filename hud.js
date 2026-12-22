@@ -1,4 +1,4 @@
-import {variants} from './mobile-assets.js?v=5'
+import {variants} from './mobile-assets.js?v=5.1'
 const $=id=>document.getElementById(id)
 const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0
 const params=new URLSearchParams(location.search)
@@ -24,11 +24,11 @@ function capture(){
  if(!render)return
  const {calls,triangles}=render.info.render
  const {geometries,textures}=render.info.memory
- return {version:5,calls,triangles,geometries,textures,buffer:[render.domElement.width,render.domElement.height],hz:lastSample,hidden:document.hidden,lost:ride.lost}
+ return {version:5.1,calls,triangles,geometries,textures,buffer:[render.domElement.width,render.domElement.height],hz:lastSample,hidden:document.hidden,lost:ride.lost}
 }
 function describeSample(data){
  const d=data?.sample
- if(d?.version!==5||!Array.isArray(d.buffer))return ''
+ if(![5,5.1].includes(d?.version)||!Array.isArray(d.buffer))return ''
  const place=data.x>1440&&data.z>720?'Плато':data.s<740?'Долина':'Серпантин'
  const status=d.lost?' · потеря WebGL':d.hidden?' · фон':''
  return place+' '+Math.round(data.x)+' / '+Math.round(data.z)+' · '+(d.hz?d.hz+' FPS · ':'')+d.buffer.join('×')+
@@ -209,7 +209,7 @@ document.addEventListener('visibilitychange',()=>{
 })
 let prevSpeed=-1,prevGear='',prevLights=-1
 const ride=window.ride={
- version:5,touch,compact:false,
+ version:5.1,touch,compact:false,
  asset(url){
   if(!this.compact)return url
   const k=url.lastIndexOf('/')+1,name=url.slice(k)
@@ -306,8 +306,8 @@ $('setup').onsubmit=async e=>{
  }
  ride.stage('Загружаем перевал')
  await ride.frame()
- initMap(...await Promise.all([import('./highway-model.js?v=5'),import('./plateau-model.js?v=5')]))
- await import('./ride.js?v=5')
+ initMap(...await Promise.all([import('./highway-model.js?v=5.1'),import('./plateau-model.js?v=5.1')]))
+ await import('./ride.js?v=5.1')
  }catch(err){fail(err)}
 }
 if(ride.snapshot){

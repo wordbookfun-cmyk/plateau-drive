@@ -1,7 +1,7 @@
-import { kit, mountainLight } from "./plateau-kit.js?v=5";
-import { curbs, pools } from "./plateau-ground.js?v=5";
-import { tunnel as buildTunnel } from "./plateau-tunnel.js?v=5";
-import { guide } from "./plateau-guide.js?v=5";
+import { kit, mountainLight } from "./plateau-kit.js?v=5.1";
+import { curbs, pools } from "./plateau-ground.js?v=5.1";
+import { tunnel as buildTunnel } from "./plateau-tunnel.js?v=5.1";
+import { guide } from "./plateau-guide.js?v=5.1";
 import * as T from "three";
 import {
 	footpaths,
@@ -22,7 +22,7 @@ import {
 	parkingState,
 	describe,
 	tunnelY,
-} from "./plateau-model.js?v=5";
+} from "./plateau-model.js?v=5.1";
 import {
 	building,
 	roofBatches,
@@ -35,8 +35,8 @@ import {
 	oak,
 	cream,
 	glass,
-} from "./plateau-art.js?v=5";
-import { gondola } from "./plateau-lift.js?v=5";
+} from "./plateau-art.js?v=5.1";
+import { gondola } from "./plateau-lift.js?v=5.1";
 const { min, max, hypot, cos, sin } = Math;
 const point = (x, z, a) =>
 	frame(

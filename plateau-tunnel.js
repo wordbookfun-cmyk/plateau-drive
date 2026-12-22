@@ -1,7 +1,7 @@
 import * as T from "three";
-import { roads, tunnelY, frame, height, nearestRoad } from "./plateau-model.js?v=5";
-import { surface, crowns } from "./alpine.js?v=5";
-import { kit, dusk, concrete, alloy, frost } from "./plateau-kit.js?v=5";
+import { roads, tunnelY, frame, height, nearestRoad } from "./plateau-model.js?v=5.1";
+import { surface, crowns } from "./alpine.js?v=5.1";
+import { kit, dusk, concrete, alloy, frost } from "./plateau-kit.js?v=5.1";
 const { sin, cos, min, max, PI, hypot } = Math;
 const raw = roads.find((r) => r.tunnel).p;
 const path = [raw[0]];

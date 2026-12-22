@@ -1,5 +1,5 @@
 import * as T from "/plateau-drive/three/build/three.module.js";
-import { group, mesh, draw, block, ring } from "./e34.js?v=5";
+import { group, mesh, draw, block, ring } from "./e34.js?v=5.1";
 const { PI, cos, sin, exp } = Math,
 	rad = PI / 180;
 function angle(curve, value) {

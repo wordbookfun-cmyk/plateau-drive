@@ -5,10 +5,10 @@ import {
 	inside,
 	parking,
 	post,
-} from "./plateau-model.js?v=5";
-import { mountainHaze } from "./plateau-kit.js?v=5";
-import { groundMaterial } from "./plateau-ground.js?v=5";
-import { surface, crowns, winterCrown } from "./alpine.js?v=5";
+} from "./plateau-model.js?v=5.1";
+import { mountainHaze } from "./plateau-kit.js?v=5.1";
+import { groundMaterial } from "./plateau-ground.js?v=5.1";
+import { surface, crowns, winterCrown } from "./alpine.js?v=5.1";
 import * as T from "/plateau-drive/three/build/three.module.js";
 import {
 	points,
@@ -17,7 +17,7 @@ import {
 	ground,
 	relief,
 	start,
-} from "./highway-model.js?v=5";
+} from "./highway-model.js?v=5.1";
 
 export function landscape(root, bank, { twigs, card }, quality) {
 	const needles = new T.MeshLambertMaterial({

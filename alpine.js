@@ -1,5 +1,5 @@
 import * as T from "three";
-import { position, opening, start, length, at } from "./highway-model.js?v=5";
+import { position, opening, start, length, at } from "./highway-model.js?v=5.1";
 
 const maps = new Map(), images = new Map();
 const imageLoader = new T.ImageLoader();
@@ -197,7 +197,23 @@ export function roadside() {
 			g.setIndex(idx);
 			g.computeVertexNormals();
 			const mesh = new T.Mesh(g, material);
-			mesh.userData.strip={full:g.index,far:new T.Uint16BufferAttribute(coarse,1),cap:material===cap}
+			const strip=mesh.userData.strip={full:g.index,far:new T.Uint16BufferAttribute(coarse,1),cap:material===cap}
+   if(window.ride.compact){
+    // A single GPU allocation for the near and far index ranges. Both
+    // versions are removed together when their chunk leaves the cache.
+    const a=strip.full.array,b=strip.far.array
+    const packed=new a.constructor(a.length+b.length)
+    packed.set(a);packed.set(b,a.length)
+    g.setIndex(new T.BufferAttribute(packed,1))
+    g.setDrawRange(0,a.length)
+    strip.split=a.length;strip.short=b.length
+    strip.full=strip.far=null
+    const color=g.attributes.color.array
+    // Snow highlights legitimately exceed 1.0 in linear colour space.
+    const half=new Uint16Array(color.length)
+    for(let i=0;i<half.length;i++)half[i]=T.DataUtils.toHalfFloat(color[i])
+    g.setAttribute('color',new T.Float16BufferAttribute(half,3))
+   }
    mesh.receiveShadow = true;
 			group.add(mesh);
 		}

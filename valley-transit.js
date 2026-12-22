@@ -1,4 +1,4 @@
-import { approach, rosa } from './rosa-data.js?v=5';
+import { approach, rosa } from './rosa-data.js?v=5.1';
 const points = (a) => a.map(p => [p[0], p[1]]);
 const roads = [...approach.roads, ...rosa.roads].map(points);
 export const valleyDay = 3600;

@@ -1,10 +1,10 @@
 
 import * as T from 'three'
-import {cameraLooks} from './camera-looks.js?v=5'
-import {alpineLight,driveResolution,installPointLightLoop} from './lighting.js?v=5'
-import {valley} from './valley.js?v=5'
-import {garage} from './drive.js?v=5'
-import {valleySnow} from './highway-snow.js?v=5'
+import {cameraLooks} from './camera-looks.js?v=5.1'
+import {alpineLight,driveResolution,installPointLightLoop} from './lighting.js?v=5.1'
+import {valley} from './valley.js?v=5.1'
+import {garage} from './drive.js?v=5.1'
+import {valleySnow} from './highway-snow.js?v=5.1'
 
 installPointLightLoop()
 const ride=window.ride
@@ -288,12 +288,37 @@ await prepareRoad()
   }
  }
  for(const part of town.children)part.traverse(o=>markTextures(o,part===lower?localMaps:shared))
+ const valleyBuffers=[]
+ if(ride.compact&&lower){
+  const sharedAttributes=new Set(),localGeometry=new Set()
+  for(const part of scene.children)if(part!==town)part.traverse(mark)
+  for(const part of town.children)if(part!==lower)part.traverse(mark)
+  function mark(o){
+   const g=o.geometry
+   if(!g)return
+   if(g.index)sharedAttributes.add(g.index)
+   for(const a of Object.values(g.attributes))sharedAttributes.add(a)
+  }
+  lower.traverse(o=>{
+   const g=o.geometry
+   if(!g||o.isBatchedMesh||o.isSkinnedMesh)return
+   if(o.isInstancedMesh&&o.instanceMatrix.count>=20)valleyBuffers.push(o)
+   if(g.attributes.position?.count<200||sharedAttributes.has(g.index)||Object.values(g.attributes).some(a=>sharedAttributes.has(a)))return
+   localGeometry.add(g)
+  })
+  valleyBuffers.push(...localGeometry)
+ }
+ let valleyCursor=0
  const uploads=Array.from(localMaps).filter(t=>!shared.has(t)).sort((a,b)=>b.image.width*b.image.height-a.image.width*a.image.height)
  let warmed=0,warmGeneration=0
  function residency(eye){
   worksMaps(eye,renderer)
   if(warmGeneration!==ride.generation){warmGeneration=ride.generation;warmed=0}
   const d=Math.hypot(Math.max(0,Math.abs(eye.x+270)-855),Math.max(0,Math.abs(eye.z)-210),eye.y)
+  if(lower?.visible)valleyCursor=valleyBuffers.length
+  else if(d>840&&valleyCursor>0){
+   for(let i=0;i<10&&valleyCursor>0;i++)valleyBuffers[--valleyCursor].dispose()
+  }
   if(d<880&&warmed<uploads.length){
    const until=performance.now()+.55
    for(let i=0;i<3&&warmed<uploads.length&&performance.now()<until;i++)renderer.initTexture(uploads[warmed++])

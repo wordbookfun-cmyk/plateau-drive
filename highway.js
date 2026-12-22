@@ -1,8 +1,8 @@
-import { zones, bay, milling } from "./road-control.js?v=5";
+import { zones, bay, milling } from "./road-control.js?v=5.1";
 import * as T from "/plateau-drive/three/build/three.module.js";
-import { rosa } from "/plateau-drive/rosa-data.js?v=5";
+import { rosa } from "/plateau-drive/rosa-data.js?v=5.1";
 import { mergeGeometries } from "/plateau-drive/three/examples/jsm/utils/BufferGeometryUtils.js";
-import { landscape } from "./highway-terrain.js?v=5";
+import { landscape } from "./highway-terrain.js?v=5.1";
 import {
 	points,
 	length,
@@ -14,10 +14,10 @@ import {
 	opening,
 	turns,
 	contact,
-} from "./highway-model.js?v=5";
+} from "./highway-model.js?v=5.1";
 
-import { asphalt, roadside, surface } from "./alpine.js?v=5";
-import {plateau} from './plateau.js?v=5';
+import { asphalt, roadside, surface } from "./alpine.js?v=5.1";
+import {plateau} from './plateau.js?v=5.1';
 function citySilhouette() {
 	const blocks = rosa.buildings.map((b) => {
 		const shape = new T.Shape(b.outline.map(([x, z]) => new T.Vector2(x, -z)));
@@ -165,7 +165,7 @@ export function highway(parent, bank, assets, preset = "HIGH") {
 			geo.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
 			geo.setIndex(indices);
 			geo.computeVertexNormals();
-			const mesh = new T.Mesh(geo, material);
+			const mesh = new T.Mesh(geo, material);mesh.userData.roadSurface=true
 			mesh.receiveShadow = true;
 			group.add(mesh);
 			return mesh;
@@ -434,11 +434,22 @@ export function highway(parent, bank, assets, preset = "HIGH") {
 				const d = c.sphere.distanceToPoint(eye);
 				const phone=window.ride.economy
     c.group.visible=d<Math.min(2200,1800-1080*shade)
+    if(window.ride.compact){
+     if(c.group.visible)c.resident=true
+     else if(c.resident&&d>Math.max(1100,2000-1080*shade)){
+      c.resident=false
+      for(const m of c.group.children)if(m.userData.roadSurface||m.userData.strip)m.geometry.dispose()
+     }
+    }
     if(c.group.visible){
      const far=d>(phone?79:174)
      for(const m of c.bands){
       const s=m.userData.strip
       m.visible=d<(s.cap?(phone?115:240):(phone?395:760))
+      if(s.split){
+       m.geometry.setDrawRange(far?s.split:0,far?s.short:s.split)
+       continue
+      }
       const index=far?s.far:s.full
       if(m.geometry.index!==index)m.geometry.setIndex(index)
      }
