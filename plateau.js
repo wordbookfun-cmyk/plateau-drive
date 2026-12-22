@@ -1,7 +1,7 @@
-import { kit, mountainLight } from "./plateau-kit.js?v=4";
-import { curbs, pools } from "./plateau-ground.js?v=4";
-import { tunnel as buildTunnel } from "./plateau-tunnel.js?v=4";
-import { guide } from "./plateau-guide.js?v=4";
+import { kit, mountainLight } from "./plateau-kit.js?v=5";
+import { curbs, pools } from "./plateau-ground.js?v=5";
+import { tunnel as buildTunnel } from "./plateau-tunnel.js?v=5";
+import { guide } from "./plateau-guide.js?v=5";
 import * as T from "three";
 import {
 	footpaths,
@@ -22,7 +22,7 @@ import {
 	parkingState,
 	describe,
 	tunnelY,
-} from "./plateau-model.js?v=4";
+} from "./plateau-model.js?v=5";
 import {
 	building,
 	roofBatches,
@@ -35,8 +35,8 @@ import {
 	oak,
 	cream,
 	glass,
-} from "./plateau-art.js?v=4";
-import { gondola } from "./plateau-lift.js?v=4";
+} from "./plateau-art.js?v=5";
+import { gondola } from "./plateau-lift.js?v=5";
 const { min, max, hypot, cos, sin } = Math;
 const point = (x, z, a) =>
 	frame(
@@ -474,12 +474,14 @@ export function plateau(root, quality, assets) {
 		lift.update(t, eye, night);
 		updateGuide(eye, t);
 		for (const { car, pose } of parked) car(pose, eye);
-		const mobile=window.ride.economy, trimRange=mobile?134:window.ride.lean?305:620;const distance = hypot(eye.x - 1870, eye.z - 1260);
+		const mobile=window.ride.economy, trimRange=window.ride.reduced?98:mobile?134:window.ride.lean?305:620;const distance = hypot(eye.x - 1870, eye.z - 1260);
 		world.visible = distance < 2300-945*shade
    for(const m of signs)m.visible=eye.distanceToSquared(m.position)<(mobile?158:305)**2
 		for (const m of furniture) {
 			const {center,radius} = m.boundingSphere;
-			m.visible = eye.distanceToSquared(center) < (radius + (m.name === "pt:lantern" ? (mobile?217:window.ride.lean?400:660) : (mobile?88:window.ride.lean?210:425)))**2;
+			const d2=eye.distanceToSquared(center)
+   m.castShadow=d2<(radius+(mobile?29:58))**2&&m.name!=="pt:urn"
+   m.visible = d2 < (radius + (m.name === "pt:lantern" ? (window.ride.reduced?102:mobile?150:window.ride.lean?300:660) : (window.ride.reduced?43:mobile?63:window.ride.lean?142:425)))**2;
 		}
 		lighting(shade);
 		bore(eye);
@@ -487,6 +489,7 @@ export function plateau(root, quality, assets) {
 		let visible = 0,
 			detail = 0;
 		const queue = [];
+   const ranges=[Math.min(2050,1820-1080*shade),window.ride.reduced?87:mobile?108:window.ride.lean?185:quality<.7?215:344,window.ride.reduced?42:mobile?55:quality<.7?78:102];
 		for (const c of chunks.values()) {
 			const d = hypot(c.x - eye.x, c.z - eye.z);
 			if (c.trim && c.trimVisible !== (d < trimRange)) {
@@ -494,13 +497,10 @@ export function plateau(root, quality, assets) {
 				for (const mesh of c.trim) mesh.visible = c.trimVisible;
 			}
 			for (let l = 0; l <= 2; l++) {
-				const range = [
-					Math.min(2050,1820-1080*shade),
-     mobile ? 112 : window.ride.lean ? 205 : quality < 0.7 ? 215 : 344,
-					mobile?60:quality < 0.7 ? 78 : 102,
-				][l];
+				const range=ranges[l];
 				// Prefetch behind the same visibility threshold, prioritising visible work.
-				if (!c.layers[l] && d < range + 45)
+				if(l>0&&c.tasks?.[l]&&d>range+68){dispose(c.tasks[l].layer);c.tasks[l]=null}
+    if (!c.layers[l] && d < range + (l&&mobile?32:45))
 					queue.push({ c, l, show: d < range + 17, score: d + l * 21 + (d < range ? 0 : 2200) });
 				if (c.layers[l]) {
 					const show = d < range + 17;
@@ -510,7 +510,7 @@ export function plateau(root, quality, assets) {
 						if (l === 0) visible++;
 						if (l === 2) detail++;
 					}
-					if (l > 0 && d > range + 170) {
+					if (l > 0 && d > range + (mobile?67:99)) {
 						dispose(c.layers[l]);
 						c.layers[l] = null;
 					}
@@ -520,13 +520,13 @@ export function plateau(root, quality, assets) {
 		// Bring up the closest envelopes first. Neighbouring detail streams in
 		// incrementally, even when a spectator jumps between districts.
 		queue.sort((a, b) => a.score - b.score);
-		const deadline = performance.now() + (pending > 16 ? 4 : 1.4);
+		const deadline = performance.now() + (mobile?1.3:pending > 16 ? 3 : 1.4);
 		pending = queue.length;
 		for (const { c, l, show } of queue) {
 			c.tasks ??= [];
 			if (!c.tasks[l]) {
 				const layer = new T.Group();
-				c.tasks[l] = { layer, library: kit(layer), i: 0 };
+				layer.userData.detailLevel=l; c.tasks[l] = { layer, library: kit(layer), i: 0 };
 			}
 			const task = c.tasks[l];
 			while (task.i < c.b.length) {
@@ -538,7 +538,7 @@ export function plateau(root, quality, assets) {
 				if (l === 0) {
 					roofs.show(task.layer,show);
 					c.trim = task.layer.children.filter(m =>
-						["pt:doorframe","pt:portico","pt:ski","pt:urn","pt:pull","pt:sconce"].includes(m.name));
+						m.geometry?.type==="PlaneGeometry"||["pt:doorframe","pt:portico","pt:ski","pt:urn","pt:pull","pt:sconce"].includes(m.name));
 					c.trimVisible = hypot(c.x - eye.x, c.z - eye.z) < trimRange;
 					for (const mesh of c.trim) mesh.visible = c.trimVisible;
 				}
@@ -550,7 +550,11 @@ export function plateau(root, quality, assets) {
 			}
 			if (performance.now() > deadline) break;
 		}
-		roofs.flush?.();let nextRoom, closest = 74;
+		for(const c of chunks.values())for(let l=1;l<=2;l++){
+    const layer=c.layers[l]
+    if(layer?.visible)for(const mesh of layer.children)mesh.userData.refine?.(eye,mobile,window.ride.lean)
+   }
+   roofs.flush?.();let nextRoom, closest = mobile?45:74;
 		for (const b of buildings)
 			if (b.open) {
 				const d = hypot(eye.x - b.entry.x, eye.z - b.entry.z);
@@ -560,10 +564,10 @@ export function plateau(root, quality, assets) {
 					nextRoom = b;
 				}
 				if (room) {
-					room.visible = d < 62;
+					room.visible = d < (mobile?34:62);
 					if (room.visible) room.userData.slide?.(eye);
 				}
-				if (d > 94 && room) {
+				if (d > (mobile?61:94) && room) {
 					dispose(rooms.get(b));
 					rooms.delete(b);
 				}
@@ -572,7 +576,7 @@ export function plateau(root, quality, assets) {
 			const g = new T.Group();
 			interior(g, nextRoom);
 			g.userData.slide?.(eye);
-			g.visible = closest < 62;
+			g.visible = closest < (mobile?34:62);
 			world.add(g);
 			rooms.set(nextRoom, g);
 		}
@@ -586,12 +590,16 @@ export function plateau(root, quality, assets) {
 		if (!world.visible||distance>962) {
 			for (const light of lights) light.intensity = 0;
 		} else {
-			const nearest = lamps
-				.map((p) => [
-					hypot(p[0] - eye.x, p[2] - eye.z, (p[1] - eye.y) * 1.2),
-					p,
-				])
-				.sort((a, b) => a[0] - b[0]);
+			const nearest=[]
+   for(const p of lamps){
+    const d=(p[0]-eye.x)**2+(p[2]-eye.z)**2+((p[1]-eye.y)*1.2)**2
+    let i=nearest.length
+    if(i===lights.length&&d>=nearest[i-1][0])continue
+    while(i>0&&nearest[i-1][0]>d)i--
+    nearest.splice(i,0,[d,p])
+    if(nearest.length>lights.length)nearest.pop()
+   }
+   for(const a of nearest)a[0]=Math.sqrt(a[0])
 			const room = roomAt(eye.x, eye.z);
 			lights.forEach((l, i) => {
 				const [dist, p] = nearest[i];
@@ -635,7 +643,19 @@ export function plateau(root, quality, assets) {
 	}
 	return {
 		mountainLight,
-		setQuality(value) { quality = value; },
+  // Include a lobby and a shop before driving. The spawn may face empty highway.
+  samples(){
+   const g=new T.Group()
+   for(const b of [buildings.find(b=>b.open&&b.style==="lodge"),buildings.find(b=>b.open&&b.id===113147798)]){
+    if(!b)continue
+    const room=new T.Group()
+    interior(room,b);g.add(room)
+    const library=kit(g)
+    building(g,b,1,library,roofs);library.finish()
+   }
+   return g
+  },
+  setQuality(value) { quality = value; },
 		tick,
 		covered,
 		get pending() {

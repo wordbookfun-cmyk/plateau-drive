@@ -1,4 +1,4 @@
-import { winterFinish } from "./winter-finish.js?v=4";
+import { winterFinish } from "./winter-finish.js?v=5";
 import * as T from "/plateau-drive/three/build/three.module.js";
 import { GLTFLoader } from "/plateau-drive/three/examples/jsm/loaders/GLTFLoader.js";
 const V = T.Vector3;

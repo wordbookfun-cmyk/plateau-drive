@@ -1,4 +1,4 @@
-import { landmarks } from "./sites.js?v=4";
+import { landmarks } from "./sites.js?v=5";
 export const zones = [
 	{ id: "ROADWORK_A", s: landmarks.repair1, half: 40, stop: 78, side: 1 },
 	{ id: "ROADWORK_B", s: landmarks.repair2, half: 53, stop: 92, side: -1 },

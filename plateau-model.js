@@ -1,5 +1,5 @@
 // Shared, deterministic physics and navigation. Does not depend on WebGL or active LOD.
-import data from "./plateau-data.js?v=4";
+import data from "./plateau-data.js?v=5";
 export const { B: buildings, P: parking, R: roads, L: lifts, Q: places } = data;
 const { hypot, abs, min, max, floor, cos, sin } = Math;
 

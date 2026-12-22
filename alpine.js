@@ -1,5 +1,5 @@
 import * as T from "three";
-import { position, opening, start, length, at } from "./highway-model.js?v=4";
+import { position, opening, start, length, at } from "./highway-model.js?v=5";
 
 const maps = new Map(), images = new Map();
 const imageLoader = new T.ImageLoader();

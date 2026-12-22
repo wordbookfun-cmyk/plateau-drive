@@ -1,23 +1,23 @@
-import {roadworks} from "./roadworks.js?v=4"
-import {assigned} from "./road-control.js?v=4"
-import {createStations} from "./stations.js?v=4"
-import {lotAt,contact as lotContact} from "./highway-model.js?v=4"
-import {highway} from './highway.js?v=4'
-import {nearest} from './highway-model.js?v=4'
+import {roadworks} from "./roadworks.js?v=5"
+import {assigned} from "./road-control.js?v=5"
+import {createStations} from "./stations.js?v=5"
+import {lotAt,contact as lotContact} from "./highway-model.js?v=5"
+import {highway} from './highway.js?v=5'
+import {nearest} from './highway-model.js?v=5'
 import {mergeGeometries} from '/plateau-drive/three/examples/jsm/utils/BufferGeometryUtils.js';
-import {alpinePrint} from './resort-brand.js?v=4';
-import { alpineGlass, alpineWater, quayLights, surface, cinemaRequested } from './lighting.js?v=4';
-import {makeResortFront,resortWalkway,hubFloor,hubSidewalkOwned,serviceIds} from './resort-front.js?v=4';
-import {advertising,adTreeClear} from './valley-ads.js?v=4';
-import {bistro,wayfinding,cityRestaurants,quickCatalog,marketSite} from './valley-rooms.js?v=4';
-import { chairAt, terraceTables, terraceFloor } from './terrace-layout.js?v=4';
+import {alpinePrint} from './resort-brand.js?v=5';
+import { alpineGlass, alpineWater, quayLights, surface, cinemaRequested } from './lighting.js?v=5';
+import {makeResortFront,resortWalkway,hubFloor,hubSidewalkOwned,serviceIds} from './resort-front.js?v=5';
+import {advertising,adTreeClear} from './valley-ads.js?v=5';
+import {bistro,wayfinding,cityRestaurants,quickCatalog,marketSite} from './valley-rooms.js?v=5';
+import { chairAt, terraceTables, terraceFloor } from './terrace-layout.js?v=5';
 import * as T from 'three';
 import { RoundedBoxGeometry } from '/plateau-drive/three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { resortSites, liftLine, olympiaCap } from '/plateau-drive/resort-layout.js?v=4';
-import { rosa, approach } from '/plateau-drive/rosa-data.js?v=4';
-import {busAt,busStops,carsAt} from '/plateau-drive/valley-transit.js?v=4';
-import {lowerCorridor,valleyTerminal,terminalTrack} from '/plateau-drive/valley-lifts-data.js?v=4';
-import {valleyFronts,valleyYards,furniture,freeStreetObject,auditedRoads,auditedRoadPlot,roadSurfaceClear,auditedRoadOffset,stationPlatform,marketServiceRoad,marketServiceCrossing,marketServiceWalk} from '/plateau-drive/valley-streets.js?v=4';
+import { resortSites, liftLine, olympiaCap } from '/plateau-drive/resort-layout.js?v=5';
+import { rosa, approach } from '/plateau-drive/rosa-data.js?v=5';
+import {busAt,busStops,carsAt} from '/plateau-drive/valley-transit.js?v=5';
+import {lowerCorridor,valleyTerminal,terminalTrack} from '/plateau-drive/valley-lifts-data.js?v=5';
+import {valleyFronts,valleyYards,furniture,freeStreetObject,auditedRoads,auditedRoadPlot,roadSurfaceClear,auditedRoadOffset,stationPlatform,marketServiceRoad,marketServiceCrossing,marketServiceWalk} from '/plateau-drive/valley-streets.js?v=5';
 const { sin, cos, PI, atan2, hypot } = Math;
 
 const [trackA,trackB]=approach.rails[0],trackLength=hypot(trackB[0]-trackA[0],trackB[1]-trackA[1]);
@@ -3918,7 +3918,7 @@ export function valley(root, glow, olympia=false, streets=false, alpine) {
      cell.m.removeFromParent();cell.m.dispose();cell.m=null
     }
    }
-   valleyGroup.visible=show
+   if(ads)ads.root.visible=show;valleyGroup.visible=show
    if(!show)return
    stream(t,eye);
 			if(landmark)landmark.gear.rotation.z=-t*.105;
@@ -6673,7 +6673,7 @@ function vehicleFleet(put, shadow, painted,root) {
    steer.position.set(end*w*.301,r,side*(d*.5-.115));steer.add(wheel);high.add(steer);
    wheels.push({wheel,steer,r,front:end===1});
   }
-  if(parked&&window.ride.touch){
+  if(parked){
    const bins=new Map(),tmp=new T.Matrix4()
    for(const {steer} of wheels){
     steer.updateMatrixWorld(true)
@@ -6737,7 +6737,7 @@ function vehicleFleet(put, shadow, painted,root) {
   node.add(high,low);root.add(node);
   return (s,eye)=>{
    const range=eye&&s?hypot(s.x-eye.x,s.z-eye.z,eye.y-(s.y??0)):Infinity;
-   node.visible=Boolean(s&&range<740);
+   node.visible=Boolean(s&&range<(parked&&window.ride.economy?232:740));
    if(!node.visible){last=null;return;}
    const distance=last?hypot(s.x-last[0],s.z-last[1]):0;
    if(distance<5)rot-=distance/(style===1?.368:.33);
@@ -6751,7 +6751,7 @@ function vehicleFleet(put, shadow, painted,root) {
     display.material=boards[s.local?2:1];sideSign.visible=!!s.local;
     for(const {leaf,u,side} of panels)leaf.position.x=u+side*(.28+(s.door===u?s.open*.58:0));
    }
-   high.visible=range<(bus?83:54);
+   high.visible=range<(bus?83:parked&&window.ride.economy?36:54);
    for(const lamp of brakes){lamp.visible=Boolean(s.brake||s.headlights);lamp.material.color.setHex(s.brake?0xff4737:0x8e1512)}
    if(s.headlights&&!node.userData.head){
     node.userData.head=new T.Group()

@@ -17,3 +17,4 @@ body>canvas{position:fixed;inset:0;width:100%!important;height:100%!important}#l
 #telemetry{font-size:11px;margin-top:4px}
 @media(pointer:coarse){#dash{filter:none}#hud #actions button,#hud #steer button,#hud #pedals button{backdrop-filter:none}}
 @media(max-height:430px){#setup:has(#recover:not([hidden])) #presets{margin:5px 0}#recover{padding:5px 10px}}
+#diagnostic{font:12px/1.4 Arial;color:#c3cfe3;margin:7px 0}#diagnostic summary{cursor:pointer}#log{white-space:pre-line;font:11px/1.6 Arial;font-variant-numeric:tabular-nums}

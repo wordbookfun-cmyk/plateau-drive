@@ -15,10 +15,10 @@ import {
 	alloy,
 	lamp,
 	frost,
-} from "./plateau-kit.js?v=4";
-import { crowns } from "./alpine.js?v=4";
+} from "./plateau-kit.js?v=5";
+import { crowns } from "./alpine.js?v=5";
 import * as T from "three";
-import { frame, height } from "./plateau-model.js?v=4";
+import { frame, height } from "./plateau-model.js?v=5";
 const oak = 0x84533a,
 	steel = 0x39434e,
 	coal = 0x252a31,

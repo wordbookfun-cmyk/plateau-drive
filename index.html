@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#0b0c14"><meta name="apple-mobile-web-app-capable" content="yes"><title>Плато • Свободный заезд</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ddff37' d='M1 27L16 4l15 23H21l-5-9-5 9z'/%3E%3C/svg%3E"><link rel="stylesheet" href="/plateau-drive/style.css?v=4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ddff37' d='M1 27L16 4l15 23H21l-5-9-5 9z'/%3E%3C/svg%3E"><link rel="stylesheet" href="/plateau-drive/style.css?v=5">
 <script type="importmap">{"imports":{"three":"/plateau-drive/three/build/three.module.js","three/addons/":"/plateau-drive/three/examples/jsm/"}}</script></head>
 <body><div id="app" hidden></div><div id="tip" hidden></div>
 <main id="lobby">
@@ -29,5 +29,5 @@
 <div id="steer"><button data-key="KeyA" aria-label="Влево">‹</button><button data-key="KeyD" aria-label="Вправо">›</button></div>
 <div id="pedals"><button data-key="Space">РУЧНИК</button><button data-key="KeyS">ТОРМОЗ</button><button data-key="KeyW">ГАЗ</button></div>
 </aside>
-<dialog id="menu"><h2>ПАУЗА</h2><small id="stats"></small><small id="telemetry"></small><label>ВРЕМЯ<input type="time" id="change"></label><button id="resume">Продолжить</button><button id="reset">Вернуть на трассу</button><button id="effects">Камера и плёнка</button><button id="exit">К выбору машины</button><small>Остановись и нажми тормоз ещё раз для заднего хода</small></dialog>
-<script type="module" src="/plateau-drive/hud.js?v=4"></script></body></html>
+<dialog id="menu"><h2>ПАУЗА</h2><small id="stats"></small><small id="telemetry"></small><details id="diagnostic"><summary>Диагностика · v5</summary><small id="log"></small></details><label>ВРЕМЯ<input type="time" id="change"></label><button id="resume">Продолжить</button><button id="reset">Вернуть на трассу</button><button id="effects">Камера и плёнка</button><button id="exit">К выбору машины</button><small>Остановись и нажми тормоз ещё раз для заднего хода</small></dialog>
+<script type="module" src="/plateau-drive/hud.js?v=5"></script></body></html>

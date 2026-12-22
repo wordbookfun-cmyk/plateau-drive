@@ -1,10 +1,10 @@
 
 import * as T from 'three'
-import {cameraLooks} from './camera-looks.js?v=4'
-import {alpineLight,driveResolution,installPointLightLoop} from './lighting.js?v=4'
-import {valley} from './valley.js?v=4'
-import {garage} from './drive.js?v=4'
-import {valleySnow} from './highway-snow.js?v=4'
+import {cameraLooks} from './camera-looks.js?v=5'
+import {alpineLight,driveResolution,installPointLightLoop} from './lighting.js?v=5'
+import {valley} from './valley.js?v=5'
+import {garage} from './drive.js?v=5'
+import {valleySnow} from './highway-snow.js?v=5'
 
 installPointLightLoop()
 const ride=window.ride
@@ -22,7 +22,7 @@ let profile=({AUTO:0,LOW:1,MEDIUM:1,HIGH:2,ULTRA:2})[choice]??0
 let fast=profile===1||(ride.touch&&profile===0),frames=0,start=0,slow=0,strong=0,fps=0
 const resolution=driveResolution()
  // Keep output stable across area changes. Don't react to isolated upload stalls.
- let pixels=ride.compact?345000:480000,windowAt=0,normal=0,late=0,good=0,previous=0
+ let strained=0,recovered=0,pixels=ride.compact?345000:480000,windowAt=0,normal=0,late=0,good=0,previous=0
  function pace(ms){
   const dt=ms-previous;previous=ms
   if(!ride.touch||profile!==0||dt<=0||dt>220||!windowAt){
@@ -31,6 +31,11 @@ const resolution=driveResolution()
   normal++;if(dt>21)late++
   if(ms-windowAt<930)return
   const hz=1000*normal/(ms-windowAt)
+  strained=hz<43||late>normal*.54?strained+1:0
+  recovered=hz>56&&late<normal*.10?recovered+1:0
+  if(strained>=2)ride.busy=true
+  if(recovered>=10)ride.busy=false
+  ride.reduced=ride.compact&&ride.busy
   good=hz>=57&&late<normal*.1?good+1:0
   let next=pixels
   if(late>normal*.26&&hz<51)next=Math.max(218000,Math.round(pixels*(hz<36?.72:.86)))
@@ -77,7 +82,8 @@ ride.economy=ride.touch&&fast
    const g=o.geometry,a=g?.attributes.normal
    if(o.isBatchedMesh||!a||a.usage!==T.StaticDrawUsage||a.itemSize!==3||a.count<900||!a.isBufferAttribute||a.normalized||!(a.array instanceof Float32Array))return
    if(!packed.has(a)){
-    const data=Int16Array.from(a.array,v=>Math.round(Math.max(-1,Math.min(1,v))*32767))
+    const data=new Int16Array(a.array.length)
+    for(let i=0;i<data.length;i++)data[i]=Math.round(Math.max(-1,Math.min(1,a.array[i]))*32767)
     packed.set(a,new T.BufferAttribute(data,3,true))
    }
    g.setAttribute('normal',packed.get(a))
@@ -99,6 +105,7 @@ function applyGraphics(){
  const scale=fast?(ride.touch&&profile===1?.46:.55):profile===2&&choice==='ULTRA'?1.35:1
  ride.economy=ride.touch&&fast
  ride.lean=fast||profile===0
+  ride.reduced=ride.compact&&(profile===1||profile===0&&ride.busy)
  map.route.setQuality(scale)
  scene.userData.fastGraphics=fast
  renderer.domElement.dataset.quality=fast?'economy':'cinematic'
@@ -205,14 +212,14 @@ async function prepareRoad(){
   }
   // Decode the excavator, roller and stranded car before the first bend.
   // Their materials otherwise compile synchronously on first sight.
-  const textures=new Set()
+  const textures=new Set(ride.glazing)
   for(const group of await roadside)group.traverse(o=>{
    collect(o)
-   if(o.material)for(const tex of Object.values(o.material))
+   if(group.visible&&o.material)for(const tex of Object.values(o.material))
     if(tex?.isTexture&&tex.image?.width&&!tex.isRenderTargetTexture)textures.add(tex)
   })
   // Prime the costly shared texture uploads before driving, not the hundreds of local signboards.
-  if(!ride.touch)town.traverse(o=>{
+  if(!ride.touch)town.traverseVisible(o=>{
    const m=o.material
    if(!m||Array.isArray(m))return
    for(const tex of [m.map,m.normalMap,m.emissiveMap]){
@@ -227,6 +234,7 @@ async function prepareRoad(){
   map.route.root.traverse(collect)
   town.traverse(collect)
   map.shaderSamples().traverse(collect)
+  district.samples().traverse(collect)
   const samples=new T.Group()
   samples.traverse=visit=>{for(const obj of objects)visit(obj)}
   ride.message.textContent='Подготовка отражений…'
@@ -241,6 +249,24 @@ async function prepareRoad(){
   await frame()
   scene.traverseVisible(collect)
   await renderer.compileAsync(samples,camera,scene)
+  // Exercise the cold, off-axis draw path on the load screen, including
+  // material uniforms and vertex arrays that compileAsync does not upload.
+  if(eye.x>1390&&eye.z>680){
+   const view=new T.PerspectiveCamera(83,1.6,.1,450)
+   view.position.copy(eye)
+   const shadow=renderer.shadowMap.autoUpdate
+   try{
+    renderer.setRenderTarget(target)
+    renderer.shadowMap.autoUpdate=false
+    for(let i=0;i<3;i++){
+     await frame()
+     if(ride.lost)break
+     const a=g.car.a+2*Math.PI*i/3
+     view.lookAt(eye.x+Math.cos(a),eye.y,eye.z+Math.sin(a))
+     renderer.render(scene,view)
+    }
+   }finally{renderer.shadowMap.autoUpdate=shadow;renderer.setRenderTarget(previous)}
+  }
  }finally{
   status.remove()
   target.dispose()
@@ -251,7 +277,8 @@ ride.stage("Загружаем автомобиль"); await g.startCar(); if(!g
 await prepareRoad()
 // Queue uploads by proximity. Free only private static valley textures
  // when back in the mountains. Shared surfaces remain ready for the road.
- const lower=town.getObjectByName('Valley')
+ const worksMaps=map.works.maps()
+  const lower=town.getObjectByName('Valley')
  const localMaps=new Set(),shared=new Set()
  function markTextures(object,set){
   const mat=object.material
@@ -264,10 +291,11 @@ await prepareRoad()
  const uploads=Array.from(localMaps).filter(t=>!shared.has(t)).sort((a,b)=>b.image.width*b.image.height-a.image.width*a.image.height)
  let warmed=0,warmGeneration=0
  function residency(eye){
+  worksMaps(eye,renderer)
   if(warmGeneration!==ride.generation){warmGeneration=ride.generation;warmed=0}
   const d=Math.hypot(Math.max(0,Math.abs(eye.x+270)-855),Math.max(0,Math.abs(eye.z)-210),eye.y)
   if(d<880&&warmed<uploads.length){
-   const until=performance.now()+.7
+   const until=performance.now()+.55
    for(let i=0;i<3&&warmed<uploads.length&&performance.now()<until;i++)renderer.initTexture(uploads[warmed++])
   }else if(d>1120&&warmed>0){
    for(let i=0;i<6&&warmed>0;i++)uploads[--warmed].dispose()
@@ -292,6 +320,6 @@ await prepareRoad()
  district.mountainLight(renderer,scene,camera,sun,sky,night,true);
  if(!applyLook.focus(scene,camera,g)&&!g.renderLens())renderer.render(scene,camera)
  applyLook(ms)
- if(ride.compact)residency(camera.position)
+ residency(camera.position)
  ride.update(ms);monitor(ms);pace(ms)
 })

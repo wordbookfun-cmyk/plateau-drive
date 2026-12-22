@@ -8,11 +8,11 @@ import {
 	group,
 	block,
 	line,
-} from "./e34.js?v=4";
-import { headRig } from "./e34-view.js?v=4";
-import { drawMirrors } from "./drive-cabin.js?v=4";
-import { windscreen } from "./cockpit-glass.js?v=4";
-import { instruments } from "./cockpit-dials.js?v=4";
+} from "./e34.js?v=5";
+import { headRig } from "./e34-view.js?v=5";
+import { drawMirrors } from "./drive-cabin.js?v=5";
+import { windscreen } from "./cockpit-glass.js?v=5";
+import { instruments } from "./cockpit-dials.js?v=5";
 const V = T.Vector3,
 	{ PI, exp, abs } = Math,
 	{ clamp, smoothstep } = T.MathUtils;

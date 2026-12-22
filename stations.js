@@ -1,9 +1,9 @@
 import * as T from "/plateau-drive/three/build/three.module.js";
 import { RoundedBoxGeometry } from "/plateau-drive/three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { stations, apron } from "./highway-model.js?v=4";
-import { fuels } from "./fuel.js?v=4";
-import { kit, dusk, shopLighting, forecourtLighting } from "./plateau-kit.js?v=4";
-import { surface } from "./alpine.js?v=4";
+import { stations, apron } from "./highway-model.js?v=5";
+import { fuels } from "./fuel.js?v=5";
+import { kit, dusk, shopLighting, forecourtLighting } from "./plateau-kit.js?v=5";
+import { surface } from "./alpine.js?v=5";
 const graphite = 0x313336;
 const brand = "РОСНЕФТЬ",
 	yellow = 0xffbb02,
@@ -869,15 +869,15 @@ function hose(points) {
 		false,
 	);
 }
-function dispenser(p, slot) {
+let readout,reading; function dispenser(p, slot) {
 	const g = group(p, 0, 0, slot.z);
 	g.rotation.y = slot.face === 1 ? 0 : pi;
 	const cap = group(g);
 	cap.visible = false;
 	obj(cap, rod, black, 0, 0, 0, 0.142, 0.065, 0.142).rotation.x = pi / 2;
 	box(cap, steel, 0.09, 0, -0.074, 0.023, 0.15, 0.166);
-	const map = tex(512, 320, () => {});
-	obj(g, plane, panel(map), 0, 1.855, 0.396, 1.027, 0.627);
+	readout??=panel(tex(512,320,()=>{})); const map=readout.map;
+	obj(g, plane, readout, 0, 1.855, 0.396, 1.027, 0.627);
 	sign(
 		g,
 		String(slot.i + 1),
@@ -953,8 +953,7 @@ function dispenser(p, slot) {
 			tx?.paid,
 			fuels.AI95.price,
 		].join();
-		if (key !== last) {
-			last = key;
+		if (key !== reading) {reading = key;
 			const c = map.image.getContext("2d");
 			c.fillStyle = "#c0d0ba";
 			c.fillRect(0, 0, 512, 320);
@@ -1073,7 +1072,7 @@ export function createStations(root) {
 			for (const entry of list) {
 				const { s, g, main, detail, update, door } = entry;
 				const dist = Math.hypot(eye.x - s.X, eye.z - s.Z);
-				g.visible = dist < 800;
+				g.visible = dist < (window.ride.economy?335:650);
 				main.visible = dist < (window.ride.economy?221:410);
 				detail.visible = dist < (window.ride.economy?85:150);
 				update();
@@ -1086,7 +1085,7 @@ export function createStations(root) {
 						)
 							o.geometry.dispose();
 						if (
-							o.material?.map?.image?.width === 512 &&
+							o.material!==readout && o.material?.map?.image?.width === 512 &&
 							o.material.map.image.height === 320
 						) {
 							o.material.map.dispose();

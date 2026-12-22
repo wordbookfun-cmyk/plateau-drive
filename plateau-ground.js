@@ -8,9 +8,9 @@ import {
 	inside,
 	frame,
 	solid,
-} from "./plateau-model.js?v=4";
-import { surface } from "./alpine.js?v=4";
-import { dusk, kit } from "./plateau-kit.js?v=4";
+} from "./plateau-model.js?v=5";
+import { surface } from "./alpine.js?v=5";
+import { dusk, kit } from "./plateau-kit.js?v=5";
 const { min, max, hypot, ceil, sin, cos } = Math;
 const ways = roads.filter((r) => !r.tunnel),
 	lots = parking.filter((p) => !p.under);
@@ -25,11 +25,11 @@ const rows = [...ways, ...lots, ...buildings].map((r) => {
 		bottom: max(...z) + 12,
 	};
 });
-export const pools = [];
+export const pools = [];const lightScratch=document.createElement("canvas");
 function make(x, z, n, lights) {
 	// A continuous coverage field across intersections, evaluated on the exact
 	// indexed triangles used by height(). Only broad masks are rasterised.
-	const canvas = document.createElement("canvas");
+	const canvas = lights ? lightScratch : document.createElement("canvas");
 	canvas.width = canvas.height = n;
 	const g = canvas.getContext("2d");
 	const k = (n - 4) / 144;
@@ -106,7 +106,15 @@ function make(x, z, n, lights) {
 					stroke(p, w, "rgba(0,0,60," + a + ")");
 			}
 	}
-	const t = new T.CanvasTexture(canvas);
+	if(lights){
+   const rgba=g.getImageData(0,0,n,n).data
+   const channel=new Uint8Array(n*n)
+   for(let i=0;i<channel.length;i++)channel[i]=rgba[(channel.length-n-(i-i%n)+i%n)*4]
+   const field=new T.DataTexture(channel,n,n,T.RedFormat)
+   field.minFilter=field.magFilter=T.LinearFilter;field.needsUpdate=true
+   return field
+  }
+  const t = new T.CanvasTexture(canvas);
 	t.anisotropy = 4;
 	t.offset.setScalar(2 / n);
 	t.repeat.setScalar(1 - 4 / n);
@@ -230,7 +238,7 @@ export function groundMaterial(x, z, _powder, quality) {
 		if (!light.value) light.value = make(x, z, window.ride.compact?128:256, true);
 		const d = hypot(x + 72 - eye.x, z + 72 - eye.z) / max(.76,scale);
 		const high = m.map !== overview;
-		const n = window.ride.touch ? (scale < .8 ? 384 : 512) : scale < .8 ? 512 : 1024;
+		const n = window.ride.saver&&scale<.8?320:window.ride.touch ? (scale < .8 ? 384 : 512) : scale < .8 ? 512 : window.ride.lean ? 768 : 1024;
 		if (d >= (high ? 301 : 252)) {
 			if (high) {
 				m.map.dispose();m.map.image.width=m.map.image.height=1;
@@ -239,7 +247,7 @@ export function groundMaterial(x, z, _powder, quality) {
 			return;
 		}
 		if (high && m.map.image.width === n) return;
-		if (d < 134 || !budget) promote(n);
+		if (!budget) promote(n);
 		else if (d < budget.distance) {
 			budget.distance = d;
 			budget.n = n;

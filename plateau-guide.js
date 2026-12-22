@@ -1,5 +1,5 @@
-import { buildings, roads, parking, slots } from "./plateau-model.js?v=4";
-import { points } from "./highway-model.js?v=4";
+import { buildings, roads, parking, slots } from "./plateau-model.js?v=5";
+import { points } from "./highway-model.js?v=5";
 // Local schematic; never requests a third-party map while playing.
 export function guide(lots) {
 	const map = document.createElement("canvas"),

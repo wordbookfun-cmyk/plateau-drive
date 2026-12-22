@@ -1,7 +1,7 @@
 import * as T from "three";
-import { roads, tunnelY, frame, height, nearestRoad } from "./plateau-model.js?v=4";
-import { surface, crowns } from "./alpine.js?v=4";
-import { kit, dusk, concrete, alloy, frost } from "./plateau-kit.js?v=4";
+import { roads, tunnelY, frame, height, nearestRoad } from "./plateau-model.js?v=5";
+import { surface, crowns } from "./alpine.js?v=5";
+import { kit, dusk, concrete, alloy, frost } from "./plateau-kit.js?v=5";
 const { sin, cos, min, max, PI, hypot } = Math;
 const raw = roads.find((r) => r.tunnel).p;
 const path = [raw[0]];
@@ -478,9 +478,12 @@ export function tunnel(root, sign, lightSources) {
 		}
 	}
 	details.finish();
- const fittings=g.children.filter(m=>m.isInstancedMesh&&m.geometry.attributes.position.count>350);
+ const fittings=g.children.filter(m=>m.name==="pt:luminaire"||m.name==="pt:firepoint"||m.material===metal)
+  for(const m of fittings)m.castShadow=false
 	return (eye) => {
-		for(const m of fittings)m.visible=!window.ride.economy||hypot(eye.x-1920,eye.z-1180)<205
+		const inside=Math.abs(eye.y-tunnelY(eye.x))<13&&Math.abs(eye.z-1179)<62
+  const approachView=eye.x<1810||eye.x>2030
+  for(const m of fittings)m.visible=inside||(approachView&&Math.abs(eye.z-1179)<123)
   g.visible = hypot(eye.x - 1920, eye.z - 1180) < 780;
 		dim.value =
 			T.MathUtils.smoothstep(min(eye.x - 1794, 2052 - eye.x), 0, 14) *

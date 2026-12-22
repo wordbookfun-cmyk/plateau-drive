@@ -1,18 +1,27 @@
 import {mergeGeometries} from '/plateau-drive/three/examples/jsm/utils/BufferGeometryUtils.js'
 import * as T from 'three'
-import {surface} from './lighting.js?v=4'
-import {marketStreetSite} from '/plateau-drive/valley-streets.js?v=4'
+import {surface} from './lighting.js?v=5'
+import {marketStreetSite} from '/plateau-drive/valley-streets.js?v=5'
 import {RoundedBoxGeometry} from '/plateau-drive/three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import {valleyVenues,venueSpot} from '/plateau-drive/valley-venues.js?v=4'
+import {valleyVenues,venueSpot} from '/plateau-drive/valley-venues.js?v=5'
 
 // Shared by the promenade, the raised Lavanda deck and the indoor dining rooms.
 // The original deck model uses world-space Y. Keep its exact seat and cup heights.
+function paintSheet(w,h,paint,cap=320){
+ const sheet=document.createElement('canvas')
+ const k=window.ride.compact?Math.min(1,cap/Math.max(w,h)):1
+ sheet.width=Math.max(1,Math.round(w*k));sheet.height=Math.max(1,Math.round(h*k))
+ const ctx=sheet.getContext('2d')
+ ctx.scale(sheet.width/w,sheet.height/h)
+ paint(ctx,w,h)
+ return sheet
+}
 let diningKit
 export function bistro(){
   if(diningKit)return diningKit
   const {sin,cos,PI}=Math
   function painted(w,h,paint){
-    const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'))
+    const c=paintSheet(w,h,paint)
     const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4
     return t
   }
@@ -396,7 +405,7 @@ export function quickServiceTown(street, crewFactory, carFactory){
   }catch{/* A private or full storage partition need not disable ordering. */}
   function store(){try{localStorage.setItem(cacheKey,JSON.stringify(state))}catch{/* Session remains usable. */}}
   function textCanvas(w,h,paint){
-    const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'))
+    const c=paintSheet(w,h,paint)
     const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;return tex
   }
   const floorTex=textCanvas(512,512,c=>{
@@ -862,7 +871,7 @@ export function quickServiceTown(street, crewFactory, carFactory){
       if(d.boardKey!==stateKey){
         d.boardKey=stateKey
         const c=d.numCtx
-        c.fillStyle='#19252b';c.fillRect(0,0,640,c.canvas.height)
+        c.fillStyle='#19252b';c.fillRect(0,0,640,c.canvas.height/c.getTransform().d)
         const columns=[digits.filter(([,s])=>s!=='ready'),digits.filter(([,s])=>s==='ready')]
         for(const [i,orders] of columns.entries()){
           const x=160+320*i,color=i?'#95efa8':'#ffcf76'
@@ -943,7 +952,7 @@ export function valleyMarket(street,makeCrew){
   function body(x,y,z,w,h,d,c){bit(x,y,z,w,h,d,c);collision.push([x,z,w*.5,d*.5])}
   const shell=(...arg)=>bit(...arg,box,matte,0,hall)
   function paint(w,h,draw){
-    const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'))
+    const c=paintSheet(w,h,draw)
     const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=5;return t
   }
   function card(text,x,y,z,w,h,col='#e8f2ec',bg='#1c5741',ry=0,sub=''){
@@ -1354,7 +1363,7 @@ function panel(parent,key,x,y,z,w,h,draw,angle=0){
   key += ":"+w+":"+h
   if(!prints.has(key)){
     const sheet=document.createElement('canvas')
-    sheet.width=w<h?512:1024
+    sheet.width=window.ride.compact?(w<h?144:320):w<h?512:1024
     sheet.height=Math.round(sheet.width*h/w)
     const ctx=sheet.getContext('2d')
     ctx.scale(sheet.width/1000,sheet.height/500)

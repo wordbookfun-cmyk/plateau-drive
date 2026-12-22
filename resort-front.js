@@ -1,12 +1,12 @@
-import {bistro} from './valley-rooms.js?v=4'
+import {bistro} from './valley-rooms.js?v=5'
 import * as T from 'three'
-import {rosa} from '/plateau-drive/rosa-data.js?v=4'
-import {auditedRoads} from '/plateau-drive/valley-streets.js?v=4'
-import {nextBus} from '/plateau-drive/valley-transit.js?v=4'
-import {identities,brandMarkup,alpinePrint} from './resort-brand.js?v=4'
-import {hydrateResortAssets} from './resort-assets.js?v=4'
-import {plans,clipZone} from './resort-plans.js?v=4'
-import {finish} from './resort-finishes.js?v=4'
+import {rosa} from '/plateau-drive/rosa-data.js?v=5'
+import {auditedRoads} from '/plateau-drive/valley-streets.js?v=5'
+import {nextBus} from '/plateau-drive/valley-transit.js?v=5'
+import {identities,brandMarkup,alpinePrint} from './resort-brand.js?v=5'
+import {hydrateResortAssets} from './resort-assets.js?v=5'
+import {plans,clipZone} from './resort-plans.js?v=5'
+import {finish} from './resort-finishes.js?v=5'
 
 const H=Math.hypot
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x))
@@ -56,7 +56,15 @@ function mat(n,r=.83,e=0){
  return new T.MeshStandardMaterial({color:n,roughness:r,emissive:n,emissiveIntensity:e})
 }
 function texture(w,h,draw,repeat=false){
- const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h)
+ const c=(function paintSheet(w,h,paint,cap=320){
+ const sheet=document.createElement('canvas')
+ const k=window.ride.compact?Math.min(1,cap/Math.max(w,h)):1
+ sheet.width=Math.max(1,Math.round(w*k));sheet.height=Math.max(1,Math.round(h*k))
+ const ctx=sheet.getContext('2d')
+ ctx.scale(sheet.width/w,sheet.height/h)
+ paint(ctx,w,h)
+ return sheet
+})(w,h,draw)
  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8
  if(repeat)tex.wrapS=tex.wrapT=T.RepeatWrapping
  return tex

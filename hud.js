@@ -1,4 +1,4 @@
-import {variants} from './mobile-assets.js?v=4'
+import {variants} from './mobile-assets.js?v=5'
 const $=id=>document.getElementById(id)
 const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0
 const params=new URLSearchParams(location.search)
@@ -19,6 +19,21 @@ hour.oninput=car.onchange=options;options()
 // A tab discard can skip pagehide entirely. Keep a small, per-tab checkpoint.
 const tripKey='plateau.trip.v2', backupKey='plateau.lastDrive.v4'
 const report={max:0,slow:0,losses:0,prev:0}
+let lastSample=0,samples=0,span=0,render
+function capture(){
+ if(!render)return
+ const {calls,triangles}=render.info.render
+ const {geometries,textures}=render.info.memory
+ return {version:5,calls,triangles,geometries,textures,buffer:[render.domElement.width,render.domElement.height],hz:lastSample,hidden:document.hidden,lost:ride.lost}
+}
+function describeSample(data){
+ const d=data?.sample
+ if(d?.version!==5||!Array.isArray(d.buffer))return ''
+ const place=data.x>1440&&data.z>720?'Плато':data.s<740?'Долина':'Серпантин'
+ const status=d.lost?' · потеря WebGL':d.hidden?' · фон':''
+ return place+' '+Math.round(data.x)+' / '+Math.round(data.z)+' · '+(d.hz?d.hz+' FPS · ':'')+d.buffer.join('×')+
+  '\n'+d.calls+' выз. · '+Math.round(d.triangles/1000)+' тыс. треуг. · '+d.textures+' текстур · пик '+data.maxMs+' мс'+status
+}
 function backup(){
  try{
   const s=JSON.parse(localStorage.getItem(backupKey))
@@ -47,7 +62,7 @@ function readTrip(){
 function saveTrip(){
  if(!game?.car||!history.state?.trip)return
  const {x,y,z,s,a,odo}=game.car
- const data={trip:history.state.trip,at:Date.now(),x,y,z,s,a,odo,lights:game.lights,time:time.value,car:car.value,road:road.value}
+ const data={sample:capture(),trip:history.state.trip,at:Date.now(),x,y,z,s,a,odo,lights:game.lights,time:time.value,car:car.value,road:road.value}
  const json=JSON.stringify({...data,maxMs:report.max,slow:report.slow,losses:report.losses})
  try{sessionStorage.setItem(tripKey,json)}catch{}
  try{localStorage.setItem(backupKey,json)}catch{}
@@ -131,7 +146,10 @@ for(let j=0;j<=32;j++){
 function pause(){
  if(!game||ride.paused)return
  saveTrip();clear();window.dispatchEvent(new Event('blur'))
- report.prev=0
+ report.prev=0;samples=span=0
+ const old=describeSample(ride.snapshot)
+ const current=describeSample({...game.car,sample:capture(),maxMs:report.max})
+ $('log').textContent=current+(old?'\nПеред восстановлением\n'+old:'')
  $('telemetry').textContent='Пик '+report.max+' мс · Кадры > 50 мс  '+report.slow+' · Сбои WebGL  '+report.losses
  ride.paused=true;ride.audio?.suspend();$('change').value=time.value;menu.showModal()
 }
@@ -191,7 +209,7 @@ document.addEventListener('visibilitychange',()=>{
 })
 let prevSpeed=-1,prevGear='',prevLights=-1
 const ride=window.ride={
- touch,compact:false,
+ version:5,touch,compact:false,
  asset(url){
   if(!this.compact)return url
   const k=url.lastIndexOf('/')+1,name=url.slice(k)
@@ -224,7 +242,7 @@ const ride=window.ride={
  frame:()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))),
  stage(s){this.message.textContent=s+'…'},
  ready(g,t,renderer){
- game=g;time=t
+ game=g;time=t;render=renderer
  this.resumePending=!!this.snapshot||this.generation>0
  saveTrip()
  },
@@ -234,6 +252,8 @@ const ride=window.ride={
   const gap=ms-report.prev
   report.max=Math.max(report.max,Math.round(gap))
   if(gap>50.5)report.slow++
+  if(gap>0){samples++;span+=gap}
+  if(span>=1000){lastSample=Math.round(samples*1000/span);samples=span=0}
  }
  report.prev=ms
  if($('hud').hidden){
@@ -279,14 +299,15 @@ $('setup').onsubmit=async e=>{
  if(window.AudioContext){ride.audio=new AudioContext();ride.audio.resume()}
 
  ride.compact=touch&&quality.value!=='HIGH'
+ ride.saver=ride.compact&&quality.value==='LOW'
  if(ride.compact){
   const T=await import('three')
   T.DefaultLoadingManager.setURLModifier(url=>ride.asset(url))
  }
  ride.stage('Загружаем перевал')
  await ride.frame()
- initMap(...await Promise.all([import('./highway-model.js?v=4'),import('./plateau-model.js?v=4')]))
- await import('./ride.js?v=4')
+ initMap(...await Promise.all([import('./highway-model.js?v=5'),import('./plateau-model.js?v=5')]))
+ await import('./ride.js?v=5')
  }catch(err){fail(err)}
 }
 if(ride.snapshot){

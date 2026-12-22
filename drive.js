@@ -1,9 +1,9 @@
-import { fields, weatherCar, coating, wheelMotion } from "./winter-state.js?v=4";
+import { fields, weatherCar, coating, wheelMotion } from "./winter-state.js?v=5";
 
 import * as T from "/plateau-drive/three/build/three.module.js";
-import { Car, step, fleet, clamp, surface } from "./drive-physics.js?v=4";
-import { contact, lotAt } from "./highway-model.js?v=4";
-import { exterior } from "./drive-model.js?v=4";
+import { Car, step, fleet, clamp, surface } from "./drive-physics.js?v=5";
+import { contact, lotAt } from "./highway-model.js?v=5";
+import { exterior } from "./drive-model.js?v=5";
 
 const { sin, cos, abs, hypot } = Math,
 	V = T.Vector3;
@@ -663,14 +663,14 @@ export function garage(scene, camera, renderer, map, host) {
 		try {
 			if (!cache.has(c)) {
 				const vehicle = await exterior(c);
-				const { lensPass } = await import("./e34-view.js?v=4");
+				const { lensPass } = await import("./e34-view.js?v=5");
 				lens ??= lensPass();
 				if (c.id === "bmw-e34") {
-					const { e34 } = await import("./e34.js?v=4");
+					const { e34 } = await import("./e34.js?v=5");
 
 					cache.set(c, [vehicle, e34(vehicle.shell)]);
 				} else {
-					const { cockpitFor } = await import("./cockpit.js?v=4");
+					const { cockpitFor } = await import("./cockpit.js?v=5");
 					cache.set(c, [vehicle, await cockpitFor(c, vehicle.shell)]);
 				}
 			}

@@ -1,7 +1,7 @@
 import * as T from 'three'
-import {coachPose} from './arrival.js?v=4'
-import {quickCatalog,marketSite} from './valley-rooms.js?v=4'
-import {drawAd} from './ad-art.js?v=4'
+import {coachPose} from './arrival.js?v=5'
+import {quickCatalog,marketSite} from './valley-rooms.js?v=5'
+import {drawAd} from './ad-art.js?v=5'
 const motor=[
  {id:'ad-road-pass',title:'Трасса · City Pass',d:555,near:19,face:'pass'},
  {id:'ad-road-fries',title:'Трасса · McDonald’s',d:968,near:15,face:'fries',rear:'grocery',reverseTitle:'Трасса · «Перекрёсток»'},
@@ -61,7 +61,8 @@ export function advertising(parent,solid,open,fashionSite){
  function canvasFor(p,animated=false){
   const cv=document.createElement('canvas')
   const isRoad=p.kind==='road'
-  cv.width=isRoad?1024:animated?384:512;cv.height=isRoad?512:animated?512:768
+  const scale=window.ride.compact?.5:1
+  cv.width=scale*(isRoad?1024:animated?384:512);cv.height=scale*(isRoad?512:animated?512:768)
   const ctx=cv.getContext('2d',{alpha:false})
   const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=isRoad?8:4
   if(animated){tex.generateMipmaps=false;tex.minFilter=T.LinearFilter;tex.magFilter=T.LinearFilter}
@@ -154,6 +155,6 @@ export function advertising(parent,solid,open,fashionSite){
   return {active:active.map(p=>p.id),event:event?.title??null,physicalBoards:motor.length,printFaces:screens.filter(s=>s.kind==='road').length,
    siteAudit}
  }
- return {schedule,update,proof,cameras}
+ return {root,schedule,update,proof,cameras}
 }
 

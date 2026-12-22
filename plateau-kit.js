@@ -21,7 +21,7 @@ export const mountainHaze = { value: false };
 const loader = new T.TextureLoader();
 
 async function layers() {
-	const n = window.ride.compact ? 384 : window.ride.touch ? 512 : 1024,
+	const n = window.ride.saver ? 256 : window.ride.compact ? 384 : window.ride.touch ? 512 : new URLSearchParams(location.search).get("quality")==="AUTO"?768:1024,
 		count = 10;
 	const canvas = document.createElement("canvas");
 	canvas.width = canvas.height = n;
@@ -80,7 +80,7 @@ const [source, atlas, rooms, sky, storefronts] = await Promise.all([
 ]);
 storefronts.colorSpace = rooms.colorSpace = sky.colorSpace = T.SRGBColorSpace;
 sky.wrapS = T.RepeatWrapping;
-export const landscape = sky;
+export const landscape = sky; window.ride.glazing=[rooms,sky,storefronts];
 const solids = {},
 	plane = new T.PlaneGeometry(),
 	cube = new T.BoxGeometry();
@@ -303,7 +303,113 @@ panes.onBeforeCompile = (s) => {
 		);
 };
 const obj = new T.Object3D();
+const railCache=new Map()
+function railGeometry(name){
+ if(railCache.has(name))return railCache.get(name)
+ const iron=name==='pt:ironrail',pos=[],norm=[],uv=[],uv1=[],color=[],idx=[]
+ const dark=[779,1175,1663],wood=[36321,18928,8175],cap=[21919,8175,3131]
+ function bar(x,y,w,h,d,c){
+  const off=pos.length/3,g=cube.attributes
+  for(let i=0;i<g.position.count;i++){
+   const nx=g.normal.getX(i),ny=g.normal.getY(i),nz=g.normal.getZ(i)
+   pos.push(x+w*g.position.getX(i),y+h*g.position.getY(i),d*g.position.getZ(i))
+   norm.push(nx,ny,nz)
+   uv.push(g.uv.getX(i)*(nx?d:w),g.uv.getY(i)*(ny?d:h))
+   uv1.push((c===dark?10:2)/16,.75)
+   color.push(c[0]/65535,c[1]/65535,c[2]/65535,1)
+  }
+  for(const i of cube.index.array)idx.push(off+i)
+ }
+ const count=iron?19:13
+ for(let i=0;i<count;i++)bar((i-(count-1)/2)*(iron?.163:.243),.54,iron?.029:.11,.94,iron?.045:.074,iron?dark:wood)
+ bar(0,.166,3,.064,.079,iron?dark:cap)
+ bar(0,1.04,3,.104,.146,iron?wood:cap)
+ if(iron)bar(0,.75,3,.061,.045,dark)
+ const g=new T.BufferGeometry()
+ for(const [key,data,n] of [['position',pos,3],['normal',norm,3],['uv',uv,2],['uv1',uv1,2],['color',color,4]])g.setAttribute(key,new T.Float32BufferAttribute(data,n))
+ g.setIndex(idx);railCache.set(name,g);return g
+}
+function filterWalls(mesh, rows, level) {
+ const attributes=[mesh.instanceMatrix,mesh.instanceColor]
+ if(mesh.geometry.attributes.finish)attributes.push(mesh.geometry.attributes.finish)
+ const faces=[],ids=new Uint16Array(rows.length)
+ let prev
+ for(let i=0;i<rows.length;i++){
+  const e=rows.edges[i]
+  if(!i||prev!==e){faces.push({e});prev=e}
+  ids[i]=faces.length-1
+ }
+ const seen=new Uint8Array(faces.length)
+ seen.fill(1)
+ mesh.computeBoundingSphere()
+ for(const a of attributes)a.setUsage(T.DynamicDrawUsage)
+ function swap(i,j){
+  const t=ids[i];ids[i]=ids[j];ids[j]=t
+  for(const attr of attributes){
+   const a=attr.array,n=attr.itemSize
+   for(let k=0;k<n;k++){
+    const v=a[i*n+k];a[i*n+k]=a[j*n+k];a[j*n+k]=v
+   }
+  }
+ }
+ const rail=['pt:balustrade','pt:ironrail'].includes(mesh.name)
+ const full=mesh.geometry
+ const light=rail?railGeometry(mesh.name):null
+ let x=Infinity,z=Infinity,last
+ mesh.userData.refine=function(eye,phone,lean){
+  const mode=window.ride.reduced?-1:phone?0:lean?1:2
+  if(mode===last&&(x-eye.x)**2+(z-eye.z)**2<3)return
+  x=eye.x;z=eye.z;last=mode
+  let change=false,nearest=Infinity
+  const radius=mode===-1?(level===2?29:68):level===2?(phone?40:lean?68:112):(phone?94:lean?158:360)
+  for(let j=0;j<faces.length;j++){
+   const {e}=faces[j]
+   if(!e){nearest=0;continue}
+   const a=x-e.x,b=z-e.z
+   const v=a*e.s-b*e.c,u=a*e.c+b*e.s
+   const d=v*v+Math.max(0,-u,u-e.w)**2
+   // Preserve projecting balconies, corners and the view in both mirrors.
+   const active=v>-(level===2?6:9)&&d<(radius+seen[j]*6)**2
+   if(active)nearest=Math.min(nearest,d)
+   if(!!seen[j]!==active){seen[j]=+active;change=true}
+  }
+  if(rail)mesh.geometry=nearest<(phone?15:lean?28:60)**2?full:light
+  mesh.castShadow=level===1&&nearest<(phone?26:56)**2&&mesh.name==='pt:panel'
+  if(!change)return
+  let left=0,right=ids.length-1
+  while(left<=right){
+   if(seen[ids[left]]){left++;continue}
+   if(!seen[ids[right]]){right--;continue}
+   swap(left++,right--)
+  }
+  mesh.count=left;mesh.visible=left>0
+  if(left)for(const a of attributes){
+   a.clearUpdateRanges();a.addUpdateRange(0,left*a.itemSize);a.needsUpdate=true
+  }
+ }
+}
+class WallRows{
+ constructor(){
+  this.length=0;this.edges=[];this.rgb=new T.Color()
+  this.matrices=new Float32Array(1024)
+  this.colors=new Float32Array(192)
+  this.layers=new Uint8Array(64)
+ }
+ add(matrix,c,layer,wall){
+  const i=this.length++
+  if(i===this.layers.length){
+   for(const k of ['matrices','colors','layers']){
+    const old=this[k];this[k]=new old.constructor(old.length*2);this[k].set(old)
+   }
+  }
+  matrix.toArray(this.matrices,i*16)
+  this.rgb.set(c).toArray(this.colors,i*3)
+  this.edges.push(wall)
+  this.layers[i]=layer
+ }
+}
 export function kit(parent, lighting) {
+ let wall
 	const groups = new Map();
 	function add(
 		type,
@@ -324,10 +430,16 @@ export function kit(parent, lighting) {
 		obj.scale.set(w, h, d);
 		obj.rotation.set(pitch, -angle, roll, "YXZ");
 		obj.updateMatrix();
-		if (!groups.has(type)) groups.set(type, []);
+		if(parent.userData.detailLevel){
+    let rows=groups.get(type)
+    if(!rows)groups.set(type,rows=new WallRows())
+    rows.add(obj.matrix,c,layer,wall);return
+   }
+   if (!groups.has(type)) groups.set(type, []);
 		groups.get(type).push([obj.matrix.clone(), c, layer]);
 	}
 	function side(e, base) {
+ wall=e
 		const put = (u, h, v, w, t, d, c, layer = 10, tilt = 0, roll = 0) => {
 			const [x, z] = e.world(u, v);
 			add("panel", x, base + h, z, w, t, d, e.angle, c, layer, tilt, roll);
@@ -366,7 +478,7 @@ export function kit(parent, lighting) {
 		for (const [type, all] of groups) {
 			// Street furniture spans the entire plateau. Split only large batches so
 			// the camera, mirrors and shadow frustum reject offscreen neighbourhoods.
-			if (["lantern", "seat", "urn"].includes(type) && all.length > 32) {
+			if (!(all instanceof WallRows)&&["lantern", "seat", "urn"].includes(type) && all.length > 32) {
 				const cells = new Map();
 				for (const row of all) {
 					const e = row[0].elements;
@@ -386,7 +498,7 @@ export function kit(parent, lighting) {
 				geo.setAttribute(
 					"finish",
 					new T.InstancedBufferAttribute(
-						Float32Array.from(rows, (r) => r[2]),
+						rows instanceof WallRows ? rows.layers.slice(0,rows.length) : Float32Array.from(rows, (r) => r[2]),
 						1,
 					),
 				);
@@ -397,6 +509,10 @@ export function kit(parent, lighting) {
 			} else if (type === "glazing" || type === "leafglass") mat = glassMat;
 			if (!geo) throw Error(type);
 			const mesh = new T.InstancedMesh(geo, mat, rows.length);
+   if(rows instanceof WallRows){
+    mesh.instanceMatrix.array.set(rows.matrices.subarray(0,rows.length*16))
+    mesh.instanceColor=new T.InstancedBufferAttribute(rows.colors.slice(0,rows.length*3),3)
+   }else
 			for (let i = 0; i < rows.length; i++) {
 				mesh.setMatrixAt(i, rows[i][0]);
 				mesh.setColorAt(i, new T.Color(rows[i][1]));
@@ -416,6 +532,7 @@ export function kit(parent, lighting) {
 					"cafe",
 				].includes(type);
 			mesh.receiveShadow = type !== "pane";
+   if(parent.userData.detailLevel)filterWalls(mesh,rows,parent.userData.detailLevel)
 			parent.add(mesh);
 		}
 	}
@@ -606,7 +723,7 @@ export function mountainLight(
 	sun.castShadow = true;
 	const r = standalone ? 49 : 43;
 	if (standalone) {
-		const size = window.ride.touch ? (world.userData.fastGraphics ? 768 : 1024) : world.userData.fastGraphics ? 1024 : 2048;
+		const size = window.ride.saver&&world.userData.fastGraphics?512:window.ride.touch ? (world.userData.fastGraphics ? 768 : 1024) : world.userData.fastGraphics ? 1024 : 2048;
 		if (sun.shadow.mapSize.x !== size) {
 			sun.shadow.mapSize.set(size, size);
 			sun.shadow.map?.dispose();

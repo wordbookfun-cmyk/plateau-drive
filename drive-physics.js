@@ -1,5 +1,5 @@
-import { bay, zones } from "./road-control.js?v=4";
-import { Tank } from "./fuel.js?v=4";
+import { bay, zones } from "./road-control.js?v=5";
+import { Tank } from "./fuel.js?v=5";
 import {
 	contact,
 	lane,
@@ -7,7 +7,7 @@ import {
 	start,
 	length,
 	railOffset,
-} from "./highway-model.js?v=4";
+} from "./highway-model.js?v=5";
 const { sin, cos, abs, min, max, sign, hypot, tanh } = Math;
 export const clamp = (x, a, b) => min(b, max(a, x));
 export const step = 1 / 120;

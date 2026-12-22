@@ -1,11 +1,11 @@
 import { mergeGeometries } from "/plateau-drive/three/examples/jsm/utils/BufferGeometryUtils.js";
-import { vertices, indices } from "./e34-glove.js?v=4";
-import { drawMirrors } from "./drive-cabin.js?v=4";
+import { vertices, indices } from "./e34-glove.js?v=5";
+import { drawMirrors } from "./drive-cabin.js?v=5";
 import * as T from "/plateau-drive/three/build/three.module.js";
 import { RoundedBoxGeometry } from "/plateau-drive/three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { start, opening } from "./highway-model.js?v=4";
-import { glasshouse } from "./e34-glass.js?v=4";
-import { controls, headRig } from "./e34-view.js?v=4";
+import { start, opening } from "./highway-model.js?v=5";
+import { glasshouse } from "./e34-glass.js?v=5";
+import { controls, headRig } from "./e34-view.js?v=5";
 const { PI, sin, cos, abs, min, max, hypot } = Math,
 	tau = 2 * PI,
 	V = T.Vector3;
@@ -22,15 +22,15 @@ function mesh(p, geo, mat, ...xyz) {
 	return place(p, new T.Mesh(geo, mat), ...xyz);
 }
 function block(p, m, x, y, z, w, h, d, r = 0.002) {
-	return mesh(p, new RoundedBoxGeometry(w, h, d, 2, r), m, x, y, z);
+	return mesh(p, new RoundedBoxGeometry(w, h, d, window.ride.compact?1:2, r), m, x, y, z);
 }
 function round(p, m, x, y, z, r, d, r2 = r) {
-	const a = mesh(p, new T.CylinderGeometry(r, r2, d, 56), m, x, y, z);
+	const a = mesh(p, new T.CylinderGeometry(r, r2, d, window.ride.compact?32:56), m, x, y, z);
 	a.rotation.x = PI / 2;
 	return a;
 }
 function ring(p, m, x, y, z, r, t) {
-	return mesh(p, new T.TorusGeometry(r, t, 10, 88), m, x, y, z);
+	return mesh(p, new T.TorusGeometry(r, t, window.ride.compact?7:10, window.ride.compact?52:88), m, x, y, z);
 }
 function line(p, m, r, points) {
 	const c = new T.CatmullRomCurve3(points.map((v) => new V(...v)));
@@ -54,7 +54,7 @@ function mold(p, m, points, z, d, r = 0.003, smooth = true) {
 			depth: d,
 			bevelSize: r,
 			bevelThickness: r,
-			bevelSegments: 4,
+			bevelSegments: window.ride.compact?2:4,
 			curveSegments: 3,
 		}),
 		m,
@@ -223,7 +223,7 @@ function inscriptions() {
 		halos = [];
 	function face(p, x, y, z, w, h, painter, lit = true) {
 		const mat = unlit(
-			draw(512, Math.max(64, Math.round((512 * h) / w)), (ctx, W, H) => {
+			draw(window.ride.compact?256:512, Math.max(48, Math.round(((window.ride.compact?256:512) * h) / w)), (ctx, W, H) => {
 				ctx.scale(W, H);
 				ctx.textAlign = "center";
 				ctx.textBaseline = "middle";
@@ -236,7 +236,7 @@ function inscriptions() {
 		// Blur the actual markings so the glow follows the numbers and legends.
 		if (lit && w > 0.06) {
 			const halo = unlit(
-				draw(256, Math.max(32, Math.round((256 * h) / w)), (c, W, H) => {
+				draw(window.ride.compact?128:256, Math.max(32, Math.round(((window.ride.compact?128:256) * h) / w)), (c, W, H) => {
 					for (const blur of [3, 10]) {
 						c.filter = "blur(" + blur + "px)";
 						c.drawImage(mat.map.image, 0, 0, W, H);
