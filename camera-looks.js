@@ -27,7 +27,7 @@ const optics = [
 ];
 const fragmentShader = (window.ride.compact?"#define MOBILE_FILM\n":"") + `
 varying vec2 st;
-uniform sampler2D frame;
+uniform sampler2D frame;uniform bool fromScene;uniform bool clean;
 uniform vec2 size;
 uniform float clock,amount;
 uniform int mode,stock,lens;
@@ -38,7 +38,13 @@ float noiseAt(vec2 p){
  a+=dot(a,a.yzx+33.33);
  return fract((a.x+a.y)*a.z);
 }
-vec3 readAt(vec2 p){return texture2D(frame,p).rgb;}
+vec3 readAt(vec2 p){
+   vec4 v=texture2D(frame,p);
+   #ifdef MOBILE_FILM
+   if(fromScene)return sRGBTransferOETF(v).rgb;
+   #endif
+   return v.rgb;
+  }
 vec3 crossBlur(vec2 p,vec2 h){
  return .25*(readAt(p+vec2(h.x,0))+readAt(p-vec2(h.x,0))+readAt(p+vec2(0,h.y))+readAt(p-vec2(0,h.y)));
 }
@@ -94,6 +100,7 @@ vec3 streak(vec2 p,vec2 u){
    +.085*(glow(p-4.6*x)+glow(p+4.6*x))+.035*(glow(p-8.*x)+glow(p+8.*x));
 }
 void main(){
+ if(clean){gl_FragColor=vec4(readAt(st),1.);return;}
  vec2 px=1./size,d=st-.5;
  vec2 unit=px*(size.y/1080.);
  float edge=dot(d,d)*2.;
@@ -569,7 +576,7 @@ export function cameraLooks(renderer, standalone = false) {
 	const size = new T.Vector2(),
 		cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 2);
 	const uniforms = {
-		frame: { value: null },
+		frame: { value: null },fromScene:{value:false},clean:{value:false},
 		clock: { value: 0 },
 		size: { value: size },
 		mode: { value: 0 },
@@ -700,8 +707,29 @@ export function cameraLooks(renderer, standalone = false) {
 		true,
 	);
 	refresh();
-	function apply(ms) {
-		if (!index || held || !uniforms.amount.value) return;
+	let worldTarget,fromWorld=false
+ apply.world=(scene,camera)=>{
+  renderer.getDrawingBufferSize(size)
+  if(!size.x||!size.y)return
+  if(!worldTarget)worldTarget=new T.WebGLRenderTarget(size.x,size.y,{colorSpace:T.SRGBColorSpace,generateMipmaps:false})
+  else worldTarget.setSize(size.x,size.y)
+  const previous=renderer.getRenderTarget()
+  try{
+   renderer.setRenderTarget(worldTarget)
+   renderer.render(scene,camera)
+   fromWorld=true
+  }finally{renderer.setRenderTarget(previous)}
+ }
+ function apply(ms) {
+  const direct=fromWorld
+  fromWorld=false
+  const clean=!index||held||!uniforms.amount.value
+  if(!direct&&clean)return
+  uniforms.clean.value=clean
+  uniforms.fromScene.value=direct
+  if(direct){
+   uniforms.frame.value=worldTarget.texture
+  }else{
 		renderer.getDrawingBufferSize(size);
 		if (!size.x || !size.y) return;
 		if (
@@ -714,7 +742,8 @@ export function cameraLooks(renderer, standalone = false) {
 			texture.minFilter = texture.magFilter = T.LinearFilter;
 			uniforms.frame.value = texture;
 		}
-		renderer.copyFramebufferToTexture(texture);
+		renderer.copyFramebufferToTexture(texture);uniforms.frame.value=texture;
+ }
 		uniforms.mode.value = index;
 
 		uniforms.clock.value = ms * 0.001;

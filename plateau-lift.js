@@ -1,8 +1,8 @@
-import { kit, alloy, paving, lamp } from "./plateau-kit.js?v=5.1";
+import { kit, alloy, paving, lamp } from "./plateau-kit.js?v=6";
 import * as T from "three";
-import { height, frame, lifts } from "./plateau-model.js?v=5.1";
-import { batch, glow, steel, coal, snow } from "./plateau-art.js?v=5.1";
-import { relief } from "./highway-model.js?v=5.1";
+import { height, frame, lifts } from "./plateau-model.js?v=6";
+import { batch, glow, steel, coal, snow } from "./plateau-art.js?v=6";
+import { relief } from "./highway-model.js?v=6";
 const { sin, cos, PI, hypot, min, max } = Math;
 const span = 122,
 	dwell = 14,

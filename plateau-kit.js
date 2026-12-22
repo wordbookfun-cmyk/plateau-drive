@@ -21,7 +21,7 @@ export const mountainHaze = { value: false };
 const loader = new T.TextureLoader();
 
 async function layers() {
-	const n = window.ride.saver ? 256 : window.ride.compact ? 384 : window.ride.touch ? 512 : new URLSearchParams(location.search).get("quality")==="AUTO"?768:1024,
+	const n = window.ride.saver ? 192 : window.ride.compact ? 288 : window.ride.touch ? 512 : new URLSearchParams(location.search).get("quality")==="AUTO"?768:1024,
 		count = 10;
 	const canvas = document.createElement("canvas");
 	canvas.width = canvas.height = n;
@@ -355,13 +355,15 @@ function filterWalls(mesh, rows, level) {
  const rail=['pt:balustrade','pt:ironrail'].includes(mesh.name)
  const full=mesh.geometry
  const light=rail?railGeometry(mesh.name):null
- let x=Infinity,z=Infinity,last
+ let x=Infinity,z=Infinity,last,ax=0,az=0,fov
  mesh.userData.refine=function(eye,phone,lean){
   const mode=window.ride.reduced?-1:phone?0:lean?1:2
-  if(mode===last&&(x-eye.x)**2+(z-eye.z)**2<3)return
+  const dir=window.ride.aim,cone=window.ride.cone??1
+  if(mode===last&&(x-eye.x)**2+(z-eye.z)**2<3&&fov===cone&&(cone===1||dir.x*ax+dir.z*az>.997))return
+  fov=cone;ax=dir?.x??0;az=dir?.z??0
   x=eye.x;z=eye.z;last=mode
   let change=false,nearest=Infinity
-  const radius=mode===-1?(level===2?29:68):level===2?(phone?40:lean?68:112):(phone?94:lean?158:360)
+  const radius=mode===-1?(level===2?25:56):level===2?(phone?34:lean?68:112):(phone?79:lean?158:360)
   for(let j=0;j<faces.length;j++){
    const {e}=faces[j]
    if(!e){nearest=0;continue}
@@ -369,11 +371,21 @@ function filterWalls(mesh, rows, level) {
    const v=a*e.s-b*e.c,u=a*e.c+b*e.s
    const d=v*v+Math.max(0,-u,u-e.w)**2
    // Preserve projecting balconies, corners and the view in both mirrors.
-   const active=v>-(level===2?6:9)&&d<(radius+seen[j]*6)**2
+   let active=v>-(level===2?6:9)&&d<(radius+seen[j]*6)**2
+   // A wall disappears only if both endpoints lie outside the same
+   // side plane. Keep an allowance for shadows, balconies and camera motion.
+   if(active&&cone<1&&d>289){
+    const dx=-a,dz=-b,ux=dx+e.w*e.c,uz=dz+e.w*e.s
+    const lo=dx*ax+dz*az,hi=ux*ax+uz*az
+    const sl=Math.sqrt(1-cone*cone)
+    const l=(dx*az-dz*ax)*sl,h=(ux*az-uz*ax)*sl
+    const margin=seen[j]?13:10
+    if(Math.max(lo*cone+l,hi*cone+h)<-margin||Math.max(lo*cone-l,hi*cone-h)<-margin)active=false
+   }
    if(active)nearest=Math.min(nearest,d)
    if(!!seen[j]!==active){seen[j]=+active;change=true}
   }
-  if(rail)mesh.geometry=nearest<(phone?15:lean?28:60)**2?full:light
+  if(rail)mesh.geometry=nearest<(phone?11:lean?28:60)**2?full:light
   mesh.castShadow=level===1&&nearest<(phone?26:56)**2&&mesh.name==='pt:panel'
   if(!change)return
   let left=0,right=ids.length-1
@@ -664,13 +676,19 @@ export function mountainLight(
 	}
 	if (state && state.generation !== window.ride.generation) {world.remove(state.dome);state.env.dispose();state=null}
 	if (!state) {
-		const probe = sky.clone();
+		const probe = sky.clone()
+  if(window.ride.compact){
+   const small=document.createElement('canvas')
+   small.width=512;small.height=256
+   small.getContext('2d').drawImage(sky.image,0,0,512,256)
+   probe.source=new T.Source(small)
+  }
 		probe.mapping = T.EquirectangularReflectionMapping;
 		probe.needsUpdate = true;
 		const gen = new T.PMREMGenerator(renderer);
 		const env = gen.fromEquirectangular(probe).texture;
 		gen.dispose();
-		probe.dispose();
+		probe.dispose();if(window.ride.compact)probe.image.width=probe.image.height=1;
 		const dome = winterDome();
 		world.add(dome);
 		const { left, right, top, bottom, near, far } = sun.shadow.camera;
@@ -753,7 +771,7 @@ export function mountainLight(
 	const shade = sun.shadow;
 	if (
 		!state.center ||
-		state.center.distanceTo(center) > (window.ride.economy?5.3:3.2) ||
+		state.center.distanceToSquared(center) > (window.ride.economy?(window.ride.reduced?9:7):3.2)**2 ||
 		Math.abs(state.night-dark) > .025 ||
 		state.direction.distanceToSquared(direction) > .000004 ||
 		state.age < 6 ||

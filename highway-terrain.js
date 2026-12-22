@@ -5,10 +5,10 @@ import {
 	inside,
 	parking,
 	post,
-} from "./plateau-model.js?v=5.1";
-import { mountainHaze } from "./plateau-kit.js?v=5.1";
-import { groundMaterial } from "./plateau-ground.js?v=5.1";
-import { surface, crowns, winterCrown } from "./alpine.js?v=5.1";
+} from "./plateau-model.js?v=6";
+import { mountainHaze } from "./plateau-kit.js?v=6";
+import { groundMaterial } from "./plateau-ground.js?v=6";
+import { surface, crowns, winterCrown } from "./alpine.js?v=6";
 import * as T from "/plateau-drive/three/build/three.module.js";
 import {
 	points,
@@ -17,7 +17,7 @@ import {
 	ground,
 	relief,
 	start,
-} from "./highway-model.js?v=5.1";
+} from "./highway-model.js?v=6";
 
 export function landscape(root, bank, { twigs, card }, quality) {
 	const needles = new T.MeshLambertMaterial({
@@ -26,6 +26,11 @@ export function landscape(root, bank, { twigs, card }, quality) {
 		alphaTest: 0.28,
 	});
 	const species = [crowns(), winterCrown()];
+  window.ride.treeExamples=species.flat().map(([g,m])=>{
+   const sample=new T.InstancedMesh(g,m,1)
+   sample.setColorAt(0,new T.Color(1,1,1))
+   return sample
+  })
 	const material = new T.MeshLambertMaterial({
 		map: surface("powder", 9),
 		vertexColors: true,
@@ -370,7 +375,7 @@ export function landscape(root, bank, { twigs, card }, quality) {
 				const far = [];
 				for (const row of rows) {
 					const [x, y, z] = row;
-					const limit = window.ride.economy ? 32 : quality * 68 + 12;
+					const limit = window.ride.economy ? (window.ride.reduced?19:27) : quality * 68 + 12;
 					if (
 						(eye.x - x) ** 2 + (eye.y - y) ** 2 + (eye.z - z) ** 2 <
 						limit * limit
@@ -495,7 +500,84 @@ export function landscape(root, bank, { twigs, card }, quality) {
 	// vertex through the horizon. Let the camera frustum cull whole tiles.
 	// Village tiles keep their individual road and lamp masks.
 	const slopes = tiles.filter((t) => t.mesh.material === material);
-	const used=[...new Set(distantIndex)]
+	function compactSlopes(root,slopes,material,distantIndex){
+ const view=new T.LOD(),frustum=new T.Frustum(),pv=new T.Matrix4()
+ const groups=[],bins=new Map(),patterns=new Map()
+ function coarse(n){
+  if(patterns.has(n))return patterns.get(n)
+  const a=[],w=n+1
+  for(let j=0;j<n;j+=4)for(let i=0;i<n;i+=4){
+   const v=j*w+i,center=v+2*w+2
+   for(const [start,step,edge] of [[v,w,i===0],[v+4*w,1,j+4===n],[v+4*w+4,-w,i+4===n],[v+4,-1,j===0]]){
+    const jump=edge?1:4
+    for(let k=0;k<4;k+=jump)a.push(center,start+k*step,start+(k+jump)*step)
+   }
+  }
+  const index=new Uint16Array(a);patterns.set(n,index);return index
+ }
+ root.add(view)
+ for(const t of slopes){
+  const step=t.outer?13824:1152
+  const id=(t.outer?10000:0)+Math.floor(t.center.x/step)*64+Math.floor(t.center.z/step)
+  let bin=bins.get(id)
+  const src=t.mesh.geometry,n=src.attributes.position.count
+  if(!bin||bin.n+n>65534){
+   bin={rows:[],n:0,count:0}
+   bins.set(id,bin);groups.push(bin)
+  }
+  const row={t,sphere:src.boundingSphere,base:bin.n,src,full:src.index.array}
+  if(n===2401&&!t.outer){t.low=true;t.coarse=false;row.low=distantIndex}
+  // Leave the eight stitched outer tiles and neighbouring borders untouched.
+  if(n===169||n===625)row.far=coarse(n===169?12:24)
+  bin.rows.push(row);bin.n+=n;bin.count+=row.full.length
+  t.mesh.removeFromParent();t.mesh=null
+ }
+ for(const group of groups){
+  const {n,count,rows}=group,g=new T.BufferGeometry()
+  const xyz=new Float32Array(n*3),uv=new Float32Array(n*2)
+  const normals=new Int16Array(n*3),tint=new Uint16Array(n*3)
+  for(const row of rows){
+   const {base,src}=row,a=src.attributes
+   xyz.set(a.position.array,base*3);uv.set(a.uv.array,base*2)
+   for(let i=0;i<a.normal.array.length;i++){
+    normals[base*3+i]=Math.round(a.normal.array[i]*32767)
+    tint[base*3+i]=T.DataUtils.toHalfFloat(a.color.array[i])
+   }
+   row.src=null
+  }
+  g.setAttribute('position',new T.BufferAttribute(xyz,3))
+  g.setAttribute('uv',new T.BufferAttribute(uv,2))
+  g.setAttribute('normal',new T.BufferAttribute(normals,3,true))
+  g.setAttribute('color',new T.Float16BufferAttribute(tint,3))
+  const index=new T.BufferAttribute(new Uint16Array(count),1)
+  index.setUsage(T.DynamicDrawUsage);g.setIndex(index)
+  g.boundingSphere=rows.reduce((s,r)=>s.union(r.sphere),new T.Sphere())
+  const m=group.mesh=new T.Mesh(g,material)
+  m.name='ridge';m.visible=false;m.frustumCulled=false;m.receiveShadow=true
+  view.add(m)
+ }
+ view.update=cam=>{
+  frustum.setFromProjectionMatrix(pv.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
+  for(const {rows,mesh} of groups){
+   const g=mesh.geometry
+   if(!frustum.intersectsSphere(g.boundingSphere)){mesh.visible=false;continue}
+   let dirty=false
+   for(const r of rows){
+    const far=r.far&&window.ride.economy&&cam.position.distanceToSquared(r.sphere.center)>(r.t.outer?7500:1120)**2
+    const next=frustum.intersectsSphere(r.sphere)?(far?r.far:r.t.coarse?r.low:r.full):null
+    if(r.draw!==next){dirty=true;r.draw=next}
+   }
+   if(!dirty){mesh.visible=g.drawRange.count>0&&g.drawRange.count!==Infinity;continue}
+   const index=g.index
+   let n=0
+   for(const {draw,base} of rows)if(draw)for(let i=0;i<draw.length;i++)index.array[n++]=draw[i]+base
+   mesh.visible=n>0;g.setDrawRange(0,n)
+   if(n){index.clearUpdateRanges();index.addUpdateRange(0,n);index.needsUpdate=true}
+  }
+ }
+}
+ let groundBatch; if(window.ride.compact){compactSlopes(root,slopes,material,coarseIndex.array)}else{
+const used=[...new Set(distantIndex)]
  const remap=new Map(used.map((v,i)=>[v,i]))
  const lowIndex=distantIndex.map(i=>remap.get(i))
  function compact(src){
@@ -510,7 +592,7 @@ export function landscape(root, bank, { twigs, card }, quality) {
   return dst
  }
  const lodTiles=slopes.filter(t=>!t.outer&&t.mesh.geometry.attributes.position.count===2401)
- const groundBatch = new T.BatchedMesh(
+ groundBatch = new T.BatchedMesh(
 		slopes.length+lodTiles.length,
 		lodTiles.length*used.length+slopes.reduce((n, t) => n + t.mesh.geometry.attributes.position.count, 0),
 		lodTiles.length*coarseIndex.count+slopes.reduce((n, t) => n + t.mesh.geometry.index.count, 0),
@@ -577,7 +659,8 @@ export function landscape(root, bank, { twigs, card }, quality) {
     }
    }
   }
-  const lastEye = new T.Vector3(Infinity, Infinity, Infinity);
+  }
+ const lastEye = new T.Vector3(Infinity, Infinity, Infinity);
 	let pendingMask = false;
 	function update(eye, scale = quality) {
 		const changed = scale !== quality;
@@ -591,12 +674,15 @@ export function landscape(root, bank, { twigs, card }, quality) {
 			if(t.low!==undefined){
     const far=d>(window.ride.economy?(t.coarse?226:278):(t.coarse?490:570))
     if(far!==t.coarse){
-     groundBatch.setGeometryIdAt(t.id,far?t.low:t.full)
+     groundBatch?.setGeometryIdAt(t.id,far?t.low:t.full)
      t.coarse=far
     }
    }
    if (t.mesh) {
-    t.mesh.material.userData.update(eye, quality, budget);
+    const original=t.fullMaterial??=t.mesh.material
+    if(window.ride.compact&&!window.ride.groundExample)window.ride.groundExample=new T.Mesh(t.mesh.geometry,original)
+    t.mesh.material=window.ride.economy&&d>760?material:original
+    original.userData.update(eye, quality, budget);
 				const g = t.mesh.geometry;
 				const threshold = window.ride.economy ? (g.index===coarseIndex?320:390) : g.index === coarseIndex ? 750 : 835;
 				g.setIndex(d > threshold ? coarseIndex : t.mesh.userData.fullIndex);
@@ -622,7 +708,7 @@ export function landscape(root, bank, { twigs, card }, quality) {
 				t.rocks = t.hasNear = false;
 			}
 			for (const m of t.trees) {
-				if (m.userData.species === 2) m.geometry = window.ride.economy ? (d>138?distantRock:d>75?midRock:rock) : d > 235 ? distantRock : d>135?midRock:rock;
+				if (m.userData.species === 2) m.geometry = window.ride.economy ? (d>98?distantRock:d>49?midRock:rock) : d > 235 ? distantRock : d>135?midRock:rock;
 				m.visible =
 					d < quality * 900 && (m.userData.total > 0 || nearbyCards.has(m));
 				if (m.visible)

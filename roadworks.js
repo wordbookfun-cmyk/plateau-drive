@@ -1,14 +1,14 @@
-import { vehiclePacket } from "./winter-state.js?v=5.1";
+import { vehiclePacket } from "./winter-state.js?v=6";
 import * as T from "/plateau-drive/three/build/three.module.js";
-import * as road from "./highway-model.js?v=5.1";
+import * as road from "./highway-model.js?v=6";
 import {
 	assigned,
 	offset,
 	MountainTrips,
 	zones,
 	stranded,
-} from "./road-control.js?v=5.1";
-import { equipment, abandoned } from "./road-art.js?v=5.1";
+} from "./road-control.js?v=6";
+import { equipment, abandoned } from "./road-art.js?v=6";
 
 const { abs, cos, sin, PI } = Math;
 function pose(a, night) {

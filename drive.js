@@ -1,9 +1,9 @@
-import { fields, weatherCar, coating, wheelMotion } from "./winter-state.js?v=5.1";
+import { fields, weatherCar, coating, wheelMotion } from "./winter-state.js?v=6";
 
 import * as T from "/plateau-drive/three/build/three.module.js";
-import { Car, step, fleet, clamp, surface } from "./drive-physics.js?v=5.1";
-import { contact, lotAt } from "./highway-model.js?v=5.1";
-import { exterior } from "./drive-model.js?v=5.1";
+import { Car, step, fleet, clamp, surface } from "./drive-physics.js?v=6";
+import { contact, lotAt } from "./highway-model.js?v=6";
+import { exterior } from "./drive-model.js?v=6";
 
 const { sin, cos, abs, hypot } = Math,
 	V = T.Vector3;
@@ -663,14 +663,14 @@ export function garage(scene, camera, renderer, map, host) {
 		try {
 			if (!cache.has(c)) {
 				const vehicle = await exterior(c);
-				const { lensPass } = await import("./e34-view.js?v=5.1");
+				const { lensPass } = await import("./e34-view.js?v=6");
 				lens ??= lensPass();
 				if (c.id === "bmw-e34") {
-					const { e34 } = await import("./e34.js?v=5.1");
+					const { e34 } = await import("./e34.js?v=6");
 
 					cache.set(c, [vehicle, e34(vehicle.shell)]);
 				} else {
-					const { cockpitFor } = await import("./cockpit.js?v=5.1");
+					const { cockpitFor } = await import("./cockpit.js?v=6");
 					cache.set(c, [vehicle, await cockpitFor(c, vehicle.shell)]);
 				}
 			}
@@ -1110,7 +1110,7 @@ export function garage(scene, camera, renderer, map, host) {
 		const root = model.root;
 		root.position.set(b.x, b.y + b.lift + 0.016, b.z);
 		root.rotation.set(-b.roll, -b.a, b.pitch, "YZX");
-		const inside = active && cam === 0 && !down("KeyV");
+		const inside = active && cam === 0 && !down("KeyV");window.ride.mirrors=inside;
 		weatherCar(b, Math.min(dt, 0.2), intensity, active);
 		model.update(
 			b,

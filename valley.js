@@ -1,23 +1,23 @@
-import {roadworks} from "./roadworks.js?v=5.1"
-import {assigned} from "./road-control.js?v=5.1"
-import {createStations} from "./stations.js?v=5.1"
-import {lotAt,contact as lotContact} from "./highway-model.js?v=5.1"
-import {highway} from './highway.js?v=5.1'
-import {nearest} from './highway-model.js?v=5.1'
+import {roadworks} from "./roadworks.js?v=6"
+import {assigned} from "./road-control.js?v=6"
+import {createStations} from "./stations.js?v=6"
+import {lotAt,contact as lotContact} from "./highway-model.js?v=6"
+import {highway} from './highway.js?v=6'
+import {nearest} from './highway-model.js?v=6'
 import {mergeGeometries} from '/plateau-drive/three/examples/jsm/utils/BufferGeometryUtils.js';
-import {alpinePrint} from './resort-brand.js?v=5.1';
-import { alpineGlass, alpineWater, quayLights, surface, cinemaRequested } from './lighting.js?v=5.1';
-import {makeResortFront,resortWalkway,hubFloor,hubSidewalkOwned,serviceIds} from './resort-front.js?v=5.1';
-import {advertising,adTreeClear} from './valley-ads.js?v=5.1';
-import {bistro,wayfinding,cityRestaurants,quickCatalog,marketSite} from './valley-rooms.js?v=5.1';
-import { chairAt, terraceTables, terraceFloor } from './terrace-layout.js?v=5.1';
+import {alpinePrint} from './resort-brand.js?v=6';
+import { alpineGlass, alpineWater, quayLights, surface, cinemaRequested } from './lighting.js?v=6';
+import {makeResortFront,resortWalkway,hubFloor,hubSidewalkOwned,serviceIds} from './resort-front.js?v=6';
+import {advertising,adTreeClear} from './valley-ads.js?v=6';
+import {bistro,wayfinding,cityRestaurants,quickCatalog,marketSite} from './valley-rooms.js?v=6';
+import { chairAt, terraceTables, terraceFloor } from './terrace-layout.js?v=6';
 import * as T from 'three';
 import { RoundedBoxGeometry } from '/plateau-drive/three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { resortSites, liftLine, olympiaCap } from '/plateau-drive/resort-layout.js?v=5.1';
-import { rosa, approach } from '/plateau-drive/rosa-data.js?v=5.1';
-import {busAt,busStops,carsAt} from '/plateau-drive/valley-transit.js?v=5.1';
-import {lowerCorridor,valleyTerminal,terminalTrack} from '/plateau-drive/valley-lifts-data.js?v=5.1';
-import {valleyFronts,valleyYards,furniture,freeStreetObject,auditedRoads,auditedRoadPlot,roadSurfaceClear,auditedRoadOffset,stationPlatform,marketServiceRoad,marketServiceCrossing,marketServiceWalk} from '/plateau-drive/valley-streets.js?v=5.1';
+import { resortSites, liftLine, olympiaCap } from '/plateau-drive/resort-layout.js?v=6';
+import { rosa, approach } from '/plateau-drive/rosa-data.js?v=6';
+import {busAt,busStops,carsAt} from '/plateau-drive/valley-transit.js?v=6';
+import {lowerCorridor,valleyTerminal,terminalTrack} from '/plateau-drive/valley-lifts-data.js?v=6';
+import {valleyFronts,valleyYards,furniture,freeStreetObject,auditedRoads,auditedRoadPlot,roadSurfaceClear,auditedRoadOffset,stationPlatform,marketServiceRoad,marketServiceCrossing,marketServiceWalk} from '/plateau-drive/valley-streets.js?v=6';
 const { sin, cos, PI, atan2, hypot } = Math;
 
 const [trackA,trackB]=approach.rails[0],trackLength=hypot(trackB[0]-trackA[0],trackB[1]-trackA[1]);

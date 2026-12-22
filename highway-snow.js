@@ -1,4 +1,4 @@
-import {stations} from "./highway-model.js?v=5.1"
+import {stations} from "./highway-model.js?v=6"
 import * as T from 'three'
 export function valleySnow(){
     const geo=new T.BufferGeometry(),seeds=new Float32Array(3*30000)

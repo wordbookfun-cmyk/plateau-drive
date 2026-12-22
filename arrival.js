@@ -1,6 +1,6 @@
-import {approach} from '/plateau-drive/rosa-data.js?v=5.1'
-import {busRoad} from '/plateau-drive/valley-transit.js?v=5.1'
-import {auditedRoadOffset} from '/plateau-drive/valley-streets.js?v=5.1'
+import {approach} from '/plateau-drive/rosa-data.js?v=6'
+import {busRoad} from '/plateau-drive/valley-transit.js?v=6'
+import {auditedRoadOffset} from '/plateau-drive/valley-streets.js?v=6'
 
 // Follow the station loop clockwise, then return via the service crossover.
 // The scheduled bus starts facing the other way (doors towards the tracks).

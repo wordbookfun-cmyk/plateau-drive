@@ -1,4 +1,4 @@
-import { approach, rosa } from './rosa-data.js?v=5.1';
+import { approach, rosa } from './rosa-data.js?v=6';
 export const valleyFronts = {
     3551988: { title: 'RADISSON', plaster: 0xf1d1ac, base: 0xad7761, tile: 0x735747, accent: 0x462b32, rhythm: 3.54, form: 'arcade', balcony: 2 },
     1825850: { title: 'GOLDEN TULIP', plaster: 0xe8d5ba, base: 0x67818a, tile: 0x433f47, accent: 0x33516b, rhythm: 3.16, form: 'lintel', balcony: 4 },

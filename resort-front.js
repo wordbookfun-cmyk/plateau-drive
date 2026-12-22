@@ -1,12 +1,12 @@
-import {bistro} from './valley-rooms.js?v=5.1'
+import {bistro} from './valley-rooms.js?v=6'
 import * as T from 'three'
-import {rosa} from '/plateau-drive/rosa-data.js?v=5.1'
-import {auditedRoads} from '/plateau-drive/valley-streets.js?v=5.1'
-import {nextBus} from '/plateau-drive/valley-transit.js?v=5.1'
-import {identities,brandMarkup,alpinePrint} from './resort-brand.js?v=5.1'
-import {hydrateResortAssets} from './resort-assets.js?v=5.1'
-import {plans,clipZone} from './resort-plans.js?v=5.1'
-import {finish} from './resort-finishes.js?v=5.1'
+import {rosa} from '/plateau-drive/rosa-data.js?v=6'
+import {auditedRoads} from '/plateau-drive/valley-streets.js?v=6'
+import {nextBus} from '/plateau-drive/valley-transit.js?v=6'
+import {identities,brandMarkup,alpinePrint} from './resort-brand.js?v=6'
+import {hydrateResortAssets} from './resort-assets.js?v=6'
+import {plans,clipZone} from './resort-plans.js?v=6'
+import {finish} from './resort-finishes.js?v=6'
 
 const H=Math.hypot
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x))
@@ -55,7 +55,28 @@ function define(spec,p){
 function mat(n,r=.83,e=0){
  return new T.MeshStandardMaterial({color:n,roughness:r,emissive:n,emissiveIntensity:e})
 }
+function valleySheet(w,h,draw,limit){
+ const c=document.createElement('canvas')
+ c.width=c.height=1
+ const tex=new T.CanvasTexture(c)
+ const k=Math.min(1,limit/Math.max(w,h))
+ const record={
+  warm(){
+   c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k))
+   const g=c.getContext('2d');g.scale(c.width/w,c.height/h)
+   draw(g,w,h);tex.needsUpdate=true
+  },
+  release(){tex.dispose();c.width=c.height=1}
+ }
+ window.ride.sheets.push(record)
+ return tex
+}
 function texture(w,h,draw,repeat=false){
+ if(window.ride.compact){
+  const t=valleySheet(w,h,draw,288);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4
+  if(repeat)t.wrapS=t.wrapT=T.RepeatWrapping
+  return t
+ }
  const c=(function paintSheet(w,h,paint,cap=320){
  const sheet=document.createElement('canvas')
  const k=window.ride.compact?Math.min(1,cap/Math.max(w,h)):1
@@ -905,8 +926,8 @@ export function makeResortFront(root,slab,landmark){
   for(const p of all){
    const dist=H(eye.x-p.center[0],eye.z-p.center[1],eye.y*.45)
    p.shell.visible=dist<240
-   p.detail.visible=dist<95
-   p.interior.visible=dist<67
+   p.detail.visible=dist<(window.ride.economy?55:95)
+   p.interior.visible=dist<(window.ride.economy?26:67)
    for(const door of p.portals){
    const xy=player&&door.e.local(player.x,player.z)
    const wanted=xy&&Math.abs(xy[0]-door.u)<door.w*.5+.71&&Math.abs(xy[1])<2.28?1:0

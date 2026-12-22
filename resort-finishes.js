@@ -65,10 +65,32 @@ function fabrics(c,colors){
   c.fillStyle='#f1f1e649';c.fillRect(i*sz+1.2,j*sz+1.2,sz-2.6,.9)
  }
 }
+function valleySheet(w,h,draw,limit){
+ const c=document.createElement('canvas')
+ c.width=c.height=1
+ const tex=new T.CanvasTexture(c)
+ const k=Math.min(1,limit/Math.max(w,h))
+ const record={
+  warm(){
+   c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k))
+   const g=c.getContext('2d');g.scale(c.width/w,c.height/h)
+   draw(g,w,h);tex.needsUpdate=true
+  },
+  release(){tex.dispose();c.width=c.height=1}
+ }
+ window.ride.sheets.push(record)
+ return tex
+}
 export function finish(p){
  const k=p.type,config=palette[k];if(!config)return null
  const packages={}
  for(const surface of ['base','threshold','fit','service']){
+  if(window.ride.compact){
+   const tex=valleySheet(384,384,g=>paint(g,k,surface),192)
+   tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=4
+   packages[surface]=new T.MeshStandardMaterial({map:tex,roughness:config.sheen,emissive:config.trim,emissiveIntensity:k==='court'?.16:.11})
+   continue
+  }
   const canvas=document.createElement('canvas');canvas.width=canvas.height=384
   paint(canvas.getContext('2d'),k,surface)
   const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=8

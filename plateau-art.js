@@ -15,10 +15,10 @@ import {
 	alloy,
 	lamp,
 	frost,
-} from "./plateau-kit.js?v=5.1";
-import { crowns } from "./alpine.js?v=5.1";
+} from "./plateau-kit.js?v=6";
+import { crowns } from "./alpine.js?v=6";
 import * as T from "three";
-import { frame, height } from "./plateau-model.js?v=5.1";
+import { frame, height } from "./plateau-model.js?v=6";
 const oak = 0x84533a,
 	steel = 0x39434e,
 	coal = 0x252a31,
@@ -104,9 +104,9 @@ export function batch(parent) {
 				}
 			}
 			let board=c
-   if(window.ride.compact&&Math.max(c.width,c.height)>512){
+   if(window.ride.compact&&Math.max(c.width,c.height)>320){
     board=document.createElement('canvas')
-    const scale=512/Math.max(c.width,c.height)
+    const scale=320/Math.max(c.width,c.height)
     board.width=Math.round(c.width*scale);board.height=Math.round(c.height*scale)
     board.getContext('2d').drawImage(c,0,0,board.width,board.height)
     c.width=c.height=1

@@ -1,5 +1,5 @@
 import * as T from "/plateau-drive/three/build/three.module.js";
-import { draw, sheet, block } from "./e34.js?v=5.1";
+import { draw, sheet, block } from "./e34.js?v=6";
 const { sin, cos, hypot, PI, max, min, exp } = Math;
 // Blade and clearing mask share the same coordinates on the curved windscreen.
 export function windscreen(frame, parts, p, m, cfg) {

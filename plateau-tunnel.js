@@ -1,7 +1,7 @@
 import * as T from "three";
-import { roads, tunnelY, frame, height, nearestRoad } from "./plateau-model.js?v=5.1";
-import { surface, crowns } from "./alpine.js?v=5.1";
-import { kit, dusk, concrete, alloy, frost } from "./plateau-kit.js?v=5.1";
+import { roads, tunnelY, frame, height, nearestRoad } from "./plateau-model.js?v=6";
+import { surface, crowns } from "./alpine.js?v=6";
+import { kit, dusk, concrete, alloy, frost } from "./plateau-kit.js?v=6";
 const { sin, cos, min, max, PI, hypot } = Math;
 const raw = roads.find((r) => r.tunnel).p;
 const path = [raw[0]];
@@ -149,7 +149,7 @@ function lining(road = false) {
 }
 // Each wing follows the tunnel grade. Stop the western left wall short
 // of the service road into the fuel station.
-function approach(root, details, e, east) {
+function approach(root, details, e, east, forest) {
 	const trees = [];
 	let state = east ? 123 : 741;
 	function random() {
@@ -192,7 +192,20 @@ function approach(root, details, e, east) {
 	}
 	if (!trees.length) return;
 	const tmp = new T.Object3D();
-	for (const [shape, material] of crowns()) {
+	const geo=new T.Group()
+ root.add(geo)
+ if(window.ride.compact){
+  const mat=new T.MeshLambertMaterial({map:surface('fir'),alphaTest:.28,side:T.DoubleSide})
+  const cards=new T.InstancedMesh(new T.PlaneGeometry(),mat,trees.length*2)
+  trees.forEach(([x,y,z,h,a],i)=>{
+   tmp.position.set(x,y+h*.5,z);tmp.scale.set(.59*h,h,1)
+   for(let j=0;j<2;j++){
+    tmp.rotation.y=a+j*Math.PI/2;tmp.updateMatrix();cards.setMatrixAt(2*i+j,tmp.matrix)
+   }
+  })
+  root.add(cards);forest.push({x:e.x,z:e.z,geo,cards})
+ }
+ for (const [shape, material] of crowns()) {
 		const conifers = new T.InstancedMesh(shape, material, trees.length);
 		trees.forEach(([x, y, z, h, yaw], i) => {
 			tmp.position.set(x, y, z);
@@ -202,7 +215,7 @@ function approach(root, details, e, east) {
 			conifers.setMatrixAt(i, tmp.matrix);
 		});
 		conifers.castShadow = conifers.receiveShadow = true;
-		root.add(conifers);
+		geo.add(conifers);
 	}
 }
 
@@ -210,7 +223,7 @@ export function tunnel(root, sign, lightSources) {
 	const g = new T.Group();
 	g.name = "plateau.bore";
 	root.add(g);
-	const details = kit(g),
+	const forest=[];const details = kit(g),
 		wall = lining(),
 		floor = lining(true);
 	const metal = new T.MeshStandardMaterial({
@@ -399,7 +412,7 @@ export function tunnel(root, sign, lightSources) {
 		e.c = -e.c;
 		e.s = -e.s;
 		e.world = (u, v) => [a.x + e.c * u + e.s * v, a.z + e.s * u - e.c * v];
-		approach(g, details, e, i === 1);
+		approach(g, details, e, i === 1,forest);
 		const y = tunnelY(a.x),
 			p = details.side(e, y);
 		for (const s of [-1, 1]) {
@@ -483,7 +496,12 @@ export function tunnel(root, sign, lightSources) {
 	return (eye) => {
 		const inside=Math.abs(eye.y-tunnelY(eye.x))<13&&Math.abs(eye.z-1179)<62
   const approachView=eye.x<1810||eye.x>2030
-  for(const m of fittings)m.visible=inside||(approachView&&Math.abs(eye.z-1179)<123)
+  for(const f of forest){
+   f.geo.visible=!window.ride.economy||hypot(f.x-eye.x,f.z-eye.z)<54
+   f.cards.visible=!f.geo.visible
+  }
+  const lateral=Math.abs(eye.z-1179)
+  for(const m of fittings)m.visible=inside||(approachView&&lateral<(window.ride.economy?24:123))
   g.visible = hypot(eye.x - 1920, eye.z - 1180) < 780;
 		dim.value =
 			T.MathUtils.smoothstep(min(eye.x - 1794, 2052 - eye.x), 0, 14) *

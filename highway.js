@@ -1,8 +1,8 @@
-import { zones, bay, milling } from "./road-control.js?v=5.1";
+import { zones, bay, milling } from "./road-control.js?v=6";
 import * as T from "/plateau-drive/three/build/three.module.js";
-import { rosa } from "/plateau-drive/rosa-data.js?v=5.1";
+import { rosa } from "/plateau-drive/rosa-data.js?v=6";
 import { mergeGeometries } from "/plateau-drive/three/examples/jsm/utils/BufferGeometryUtils.js";
-import { landscape } from "./highway-terrain.js?v=5.1";
+import { landscape } from "./highway-terrain.js?v=6";
 import {
 	points,
 	length,
@@ -14,10 +14,10 @@ import {
 	opening,
 	turns,
 	contact,
-} from "./highway-model.js?v=5.1";
+} from "./highway-model.js?v=6";
 
-import { asphalt, roadside, surface } from "./alpine.js?v=5.1";
-import {plateau} from './plateau.js?v=5.1';
+import { asphalt, roadside, surface } from "./alpine.js?v=6";
+import {plateau} from './plateau.js?v=6';
 function citySilhouette() {
 	const blocks = rosa.buildings.map((b) => {
 		const shape = new T.Shape(b.outline.map(([x, z]) => new T.Vector2(x, -z)));

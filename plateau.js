@@ -1,7 +1,7 @@
-import { kit, mountainLight } from "./plateau-kit.js?v=5.1";
-import { curbs, pools } from "./plateau-ground.js?v=5.1";
-import { tunnel as buildTunnel } from "./plateau-tunnel.js?v=5.1";
-import { guide } from "./plateau-guide.js?v=5.1";
+import { kit, mountainLight } from "./plateau-kit.js?v=6";
+import { curbs, pools } from "./plateau-ground.js?v=6";
+import { tunnel as buildTunnel } from "./plateau-tunnel.js?v=6";
+import { guide } from "./plateau-guide.js?v=6";
 import * as T from "three";
 import {
 	footpaths,
@@ -22,7 +22,7 @@ import {
 	parkingState,
 	describe,
 	tunnelY,
-} from "./plateau-model.js?v=5.1";
+} from "./plateau-model.js?v=6";
 import {
 	building,
 	roofBatches,
@@ -35,8 +35,8 @@ import {
 	oak,
 	cream,
 	glass,
-} from "./plateau-art.js?v=5.1";
-import { gondola } from "./plateau-lift.js?v=5.1";
+} from "./plateau-art.js?v=6";
+import { gondola } from "./plateau-lift.js?v=6";
 const { min, max, hypot, cos, sin } = Math;
 const point = (x, z, a) =>
 	frame(
@@ -474,14 +474,14 @@ export function plateau(root, quality, assets) {
 		lift.update(t, eye, night);
 		updateGuide(eye, t);
 		for (const { car, pose } of parked) car(pose, eye);
-		const mobile=window.ride.economy, trimRange=window.ride.reduced?98:mobile?134:window.ride.lean?305:620;const distance = hypot(eye.x - 1870, eye.z - 1260);
+		const mobile=window.ride.economy, trimRange=window.ride.reduced?76:mobile?110:window.ride.lean?305:620;const distance = hypot(eye.x - 1870, eye.z - 1260);
 		world.visible = distance < 2300-945*shade
    for(const m of signs)m.visible=eye.distanceToSquared(m.position)<(mobile?158:305)**2
 		for (const m of furniture) {
 			const {center,radius} = m.boundingSphere;
 			const d2=eye.distanceToSquared(center)
    m.castShadow=d2<(radius+(mobile?29:58))**2&&m.name!=="pt:urn"
-   m.visible = d2 < (radius + (m.name === "pt:lantern" ? (window.ride.reduced?102:mobile?150:window.ride.lean?300:660) : (window.ride.reduced?43:mobile?63:window.ride.lean?142:425)))**2;
+   m.visible = d2 < (radius + (m.name === "pt:lantern" ? (window.ride.reduced?84:mobile?115:window.ride.lean?300:660) : (window.ride.reduced?43:mobile?63:window.ride.lean?142:425)))**2;
 		}
 		lighting(shade);
 		bore(eye);
@@ -489,7 +489,7 @@ export function plateau(root, quality, assets) {
 		let visible = 0,
 			detail = 0;
 		const queue = [];
-   const ranges=[Math.min(2050,1820-1080*shade),window.ride.reduced?87:mobile?108:window.ride.lean?185:quality<.7?215:344,window.ride.reduced?42:mobile?55:quality<.7?78:102];
+   const ranges=[Math.min(2050,1820-1080*shade),window.ride.reduced?75:mobile?100:window.ride.lean?185:quality<.7?215:344,window.ride.reduced?37:mobile?50:quality<.7?78:102];
 		for (const c of chunks.values()) {
 			const d = hypot(c.x - eye.x, c.z - eye.z);
 			if (c.trim && c.trimVisible !== (d < trimRange)) {

@@ -1,10 +1,10 @@
 import * as T from "/plateau-drive/three/build/three.module.js";
 import { GLTFLoader } from "/plateau-drive/three/examples/jsm/loaders/GLTFLoader.js";
 import { RoundedBoxGeometry } from "/plateau-drive/three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { at, position } from "./highway-model.js?v=5.1";
-import { stranded, milling, bay } from "./road-control.js?v=5.1";
-import { exterior } from "./drive-model.js?v=5.1";
-import { fleet } from "./drive-physics.js?v=5.1";
+import { at, position } from "./highway-model.js?v=6";
+import { stranded, milling, bay } from "./road-control.js?v=6";
+import { exterior } from "./drive-model.js?v=6";
+import { fleet } from "./drive-physics.js?v=6";
 const { PI, sin, cos, abs } = Math;
 const black = 0x202328,
 	steel = 0x777e84,

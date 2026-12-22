@@ -8,9 +8,9 @@ import {
 	inside,
 	frame,
 	solid,
-} from "./plateau-model.js?v=5.1";
-import { surface } from "./alpine.js?v=5.1";
-import { dusk, kit } from "./plateau-kit.js?v=5.1";
+} from "./plateau-model.js?v=6";
+import { surface } from "./alpine.js?v=6";
+import { dusk, kit } from "./plateau-kit.js?v=6";
 const { min, max, hypot, ceil, sin, cos } = Math;
 const ways = roads.filter((r) => !r.tunnel),
 	lots = parking.filter((p) => !p.under);
@@ -122,7 +122,7 @@ function make(x, z, n, lights) {
 }
 export function groundMaterial(x, z, _powder, quality) {
 	const m = new T.MeshStandardMaterial({
-		map: make(x, z, 128, false),
+		map: make(x, z, window.ride.compact?96:128, false),
 		roughness: 0.76,
 		side: T.DoubleSide,
 		vertexColors: true,
@@ -486,7 +486,7 @@ export function curbs(parent) {
 		side: T.DoubleSide,
 	});
 	for (const g of districts.values()) {
-		g.fixture.finish();
+		g.fixture.finish();g.fixture=null;
 		for (const [verts, mat] of [
 			[g.paint, paint],
 			[g.kerb, kerb],
@@ -503,7 +503,7 @@ export function curbs(parent) {
 			const mesh = new T.Mesh(geo, mat);
 			mesh.receiveShadow = true;
 			mesh.castShadow = mat !== paint;
-			g.node.add(mesh);
+			g.node.add(mesh);verts.length=0;
 		}
 	}
 	return (eye) => {
@@ -512,6 +512,6 @@ export function curbs(parent) {
 				hypot(
 					eye.x - (Math.floor(key / 100) + 0.5) * 96,
 					eye.z - ((key % 100) + 0.5) * 96,
-				) < 335;
+				) < (window.ride.economy?(window.ride.reduced?130:174):335);
 	};
 }

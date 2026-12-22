@@ -1,11 +1,11 @@
-import { buildings, roads, parking, slots } from "./plateau-model.js?v=5.1";
-import { points } from "./highway-model.js?v=5.1";
+import { buildings, roads, parking, slots } from "./plateau-model.js?v=6";
+import { points } from "./highway-model.js?v=6";
 // Local schematic; never requests a third-party map while playing.
 export function guide(lots) {
 	const map = document.createElement("canvas"),
 		g = map.getContext("2d");
-	map.width = 920;
-	map.height = 1140;
+	map.width = 1;
+	map.height = 1;
 	map.style.cssText =
 		"position:fixed;right:12px;top:8vh;max-width:94vw;height:min(78vh,110vw);border-radius:15px;box-shadow:0 8px 44px #0007;z-index:70;pointer-events:none";
 	map.hidden = true;
@@ -21,7 +21,7 @@ export function guide(lots) {
 			)
 				return;
 			event.preventDefault();
-			map.hidden = !map.hidden;
+			map.hidden = !map.hidden;if(!map.hidden){map.width=920;map.height=1140}
 		},
 		true,
 	);

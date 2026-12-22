@@ -1,9 +1,9 @@
 import * as T from "/plateau-drive/three/build/three.module.js";
 import { RoundedBoxGeometry } from "/plateau-drive/three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { stations, apron } from "./highway-model.js?v=5.1";
-import { fuels } from "./fuel.js?v=5.1";
-import { kit, dusk, shopLighting, forecourtLighting } from "./plateau-kit.js?v=5.1";
-import { surface } from "./alpine.js?v=5.1";
+import { stations, apron } from "./highway-model.js?v=6";
+import { fuels } from "./fuel.js?v=6";
+import { kit, dusk, shopLighting, forecourtLighting } from "./plateau-kit.js?v=6";
+import { surface } from "./alpine.js?v=6";
 const graphite = 0x313336;
 const brand = "РОСНЕФТЬ",
 	yellow = 0xffbb02,
@@ -50,9 +50,9 @@ function obj(p, g, m, x, y, z, w = 1, h = 1, d = 1) {
 const box = (p, m, ...a) => obj(p, cube, m, ...a);
 function tex(w, h, draw) {
 	const c = document.createElement("canvas");
-	c.width = w;
-	c.height = h;
-	draw(c.getContext("2d"));
+	const k=window.ride.compact?Math.min(1,512/Math.max(w,h)):1
+ c.width=Math.round(w*k);c.height=Math.round(h*k)
+ const ctx=c.getContext("2d");ctx.scale(c.width/w,c.height/h);draw(ctx)
 	const t = new T.CanvasTexture(c);
 	t.colorSpace = T.SRGBColorSpace;
 	t.anisotropy = 4;
@@ -859,7 +859,7 @@ function shop(p, q, s) {
 }
 
 const hoses = new Map();
-const unit = new RoundedBoxGeometry(1, 1, 1, 2, 0.12);
+const unit = new RoundedBoxGeometry(1, 1, 1, window.ride.compact?1:2, 0.12);
 function hose(points) {
 	return new T.TubeGeometry(
 		new T.CatmullRomCurve3(points),
@@ -1010,13 +1010,37 @@ let readout,reading; function dispenser(p, slot) {
 		}
 	};
 }
+function rackHandles(group){
+ const all=[]
+ for(const pump of group.children){
+  pump.updateMatrix()
+  for(const gun of pump.children){
+   const part=gun.children.find(m=>m.name==='pt:nozzle')
+   if(!part)continue
+   gun.updateMatrix();part.updateMatrix()
+   all.push({gun,pump,part})
+  }
+ }
+ if(!all.length)return
+ const {geometry,material}=all[0].part
+ const rack=new T.InstancedMesh(geometry,material,all.length)
+ const mat=new T.Matrix4(),v=new T.Matrix4(),rgb=new T.Color()
+ for(let i=0;i<all.length;i++){
+  const {part,pump,gun}=all[i]
+  part.getMatrixAt(0,v)
+  rack.setMatrixAt(i,mat.multiplyMatrices(pump.matrix,gun.matrix).multiply(part.matrix).multiply(v))
+  part.getColorAt(0,rgb);rack.setColorAt(i,rgb)
+  gun.remove(part)
+ }
+ rack.name='pt:nozzle';rack.receiveShadow=true;group.add(rack)
+}
 function batchPumps(group) {
 	const bins = new Map();
 	for (const pump of group.children) {
 		pump.updateMatrix();
 		for (const part of pump.children) {
 			// The nozzle, cap and deformable hose stay independent.
-			if (!part.isMesh || part.geometry.type === "TubeGeometry") continue;
+			if (!part.isMesh || part.geometry.type === "TubeGeometry"&&!window.ride.compact) continue;
 			const key = part.geometry.id + "/" + part.material.id;
 			if (!bins.has(key)) bins.set(key, []);
 			bins.get(key).push(part);
@@ -1073,8 +1097,8 @@ export function createStations(root) {
 				const { s, g, main, detail, update, door } = entry;
 				const dist = Math.hypot(eye.x - s.X, eye.z - s.Z);
 				g.visible = dist < (window.ride.economy?335:650);
-				main.visible = dist < (window.ride.economy?221:410);
-				detail.visible = dist < (window.ride.economy?85:150);
+				main.visible = dist < (window.ride.economy?162:410);
+				detail.visible = dist < (window.ride.economy?42:150);
 				update();
 				if (entry.pumpGroup && dist > 150) {
 					entry.pumpGroup.traverse((o) => {
@@ -1095,7 +1119,7 @@ export function createStations(root) {
 					g.remove(entry.pumpGroup);
 					entry.pumpGroup = entry.screens = null;
 				}
-				if (dist > 126) {
+				if (dist > (window.ride.economy?64:126)) {
 					if (entry.pumpGroup) entry.pumpGroup.visible = false;
 					continue;
 				}
@@ -1104,9 +1128,9 @@ export function createStations(root) {
 					entry.screens = s.pumps.map((slot) =>
 						dispenser(entry.pumpGroup, slot),
 					);
-					batchPumps(entry.pumpGroup);
+					batchPumps(entry.pumpGroup);if(window.ride.compact)rackHandles(entry.pumpGroup);
 				}
-				entry.pumpGroup.visible = dist <= 100;
+				entry.pumpGroup.visible = dist <= (window.ride.economy?39:100);
 				if (!entry.pumpGroup.visible) continue;
 				const screens = entry.screens;
 				const [u, v] = s.local(eye.x, eye.z);

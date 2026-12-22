@@ -1,4 +1,4 @@
-import {variants} from './mobile-assets.js?v=5.1'
+import {variants} from './mobile-assets.js?v=6'
 const $=id=>document.getElementById(id)
 const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0
 const params=new URLSearchParams(location.search)
@@ -24,15 +24,15 @@ function capture(){
  if(!render)return
  const {calls,triangles}=render.info.render
  const {geometries,textures}=render.info.memory
- return {version:5.1,calls,triangles,geometries,textures,buffer:[render.domElement.width,render.domElement.height],hz:lastSample,hidden:document.hidden,lost:ride.lost}
+ return {version:6,programs:render.info.programs?.length,reduced:!!ride.reduced,saver:!!ride.saver,calls,triangles,geometries,textures,buffer:[render.domElement.width,render.domElement.height],hz:lastSample,hidden:document.hidden,lost:ride.lost}
 }
 function describeSample(data){
  const d=data?.sample
- if(![5,5.1].includes(d?.version)||!Array.isArray(d.buffer))return ''
+ if(![5,5.1,6].includes(d?.version)||!Array.isArray(d.buffer))return ''
  const place=data.x>1440&&data.z>720?'Плато':data.s<740?'Долина':'Серпантин'
  const status=d.lost?' · потеря WebGL':d.hidden?' · фон':''
  return place+' '+Math.round(data.x)+' / '+Math.round(data.z)+' · '+(d.hz?d.hz+' FPS · ':'')+d.buffer.join('×')+
-  '\n'+d.calls+' выз. · '+Math.round(d.triangles/1000)+' тыс. треуг. · '+d.textures+' текстур · пик '+data.maxMs+' мс'+status
+  '\n'+d.calls+' выз. · '+Math.round(d.triangles/1000)+' тыс. треуг. · '+d.textures+' текстур · пик '+data.maxMs+' мс'+status+(d.programs?'\n'+d.programs+' шейдеров · '+(d.saver?'Лёгкая':d.reduced?'Авто, снижена дальность':data.quality||'Авто'):'')
 }
 function backup(){
  try{
@@ -62,7 +62,7 @@ function readTrip(){
 function saveTrip(){
  if(!game?.car||!history.state?.trip)return
  const {x,y,z,s,a,odo}=game.car
- const data={sample:capture(),trip:history.state.trip,at:Date.now(),x,y,z,s,a,odo,lights:game.lights,time:time.value,car:car.value,road:road.value}
+ const data={quality:quality.selectedOptions[0].textContent,sample:capture(),trip:history.state.trip,at:Date.now(),x,y,z,s,a,odo,lights:game.lights,time:time.value,car:car.value,road:road.value}
  const json=JSON.stringify({...data,maxMs:report.max,slow:report.slow,losses:report.losses})
  try{sessionStorage.setItem(tripKey,json)}catch{}
  try{localStorage.setItem(backupKey,json)}catch{}
@@ -148,7 +148,7 @@ function pause(){
  saveTrip();clear();window.dispatchEvent(new Event('blur'))
  report.prev=0;samples=span=0
  const old=describeSample(ride.snapshot)
- const current=describeSample({...game.car,sample:capture(),maxMs:report.max})
+ const current=describeSample({...game.car,quality:quality.selectedOptions[0].textContent,sample:capture(),maxMs:report.max})
  $('log').textContent=current+(old?'\nПеред восстановлением\n'+old:'')
  $('telemetry').textContent='Пик '+report.max+' мс · Кадры > 50 мс  '+report.slow+' · Сбои WebGL  '+report.losses
  ride.paused=true;ride.audio?.suspend();$('change').value=time.value;menu.showModal()
@@ -209,7 +209,7 @@ document.addEventListener('visibilitychange',()=>{
 })
 let prevSpeed=-1,prevGear='',prevLights=-1
 const ride=window.ride={
- version:5.1,touch,compact:false,
+ version:6,touch,compact:false,
  asset(url){
   if(!this.compact)return url
   const k=url.lastIndexOf('/')+1,name=url.slice(k)
@@ -306,8 +306,8 @@ $('setup').onsubmit=async e=>{
  }
  ride.stage('Загружаем перевал')
  await ride.frame()
- initMap(...await Promise.all([import('./highway-model.js?v=5.1'),import('./plateau-model.js?v=5.1')]))
- await import('./ride.js?v=5.1')
+ initMap(...await Promise.all([import('./highway-model.js?v=6'),import('./plateau-model.js?v=6')]))
+ await import('./ride.js?v=6')
  }catch(err){fail(err)}
 }
 if(ride.snapshot){
