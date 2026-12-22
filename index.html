@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#0b0c14"><meta name="apple-mobile-web-app-capable" content="yes"><title>Плато • Свободный заезд</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ddff37' d='M1 27L16 4l15 23H21l-5-9-5 9z'/%3E%3C/svg%3E"><link rel="stylesheet" href="/plateau-drive/style.css">
+<script type="importmap">{"imports":{"three":"/plateau-drive/three/build/three.module.js","three/addons/":"/plateau-drive/three/examples/jsm/"}}</script></head>
+<body><div id="app" hidden></div><div id="tip" hidden></div>
+<main id="lobby">
+<header><b><i></i> LOLZTOWN</b><a href="/plateau-drive/credits.txt" target="_blank">АВТОРЫ ↗</a></header>
+<div id="title"><span>РОЗА ХУТОР　 /　 43°39′ N</span><h1>ПЛАТО</h1><strong>СВОБОДНЫЙ ЗАЕЗД</strong></div>
+<form id="setup">
+<div id="presets"><button type="button" data-at="08:20">Утро</button><button type="button" data-at="12:24">День</button><button type="button" data-at="17:35">Закат</button><button type="button" data-at="23:00">Ночь</button></div>
+<section>
+<label>АВТОМОБИЛЬ<select id="car"><option value="4">BMW 525i · E34</option><option value="1">Mercedes E 350</option><option value="3">Lada Priora</option><option value="0">Нива 1600</option><option value="2">ВАЗ-2105</option></select></label>
+<label>СТАРТ<select id="road"><option value="7">Роза Плато</option><option value="3">Спуск в долину</option><option value="2">Серпантин</option><option value="1">Подъём</option><option value="0">Роза Хутор</option><option value="5">АЗС · Горы</option></select></label>
+<label>ВРЕМЯ<input id="hour" type="time" required value="23:00"></label>
+<label>ГРАФИКА<select id="quality"><option value="AUTO">Авто</option><option value="HIGH">Полная</option><option value="LOW">Лёгкая</option></select></label>
+<button id="play">ПОЕХАЛИ <em>»</em></button>
+</section>
+<footer><span id="help">WASD · движение　 Пробел · ручник　 C · камера　 Esc · пауза</span><span>01 / 05</span></footer>
+</form>
+<div id="loading" hidden><b id="message">Загружаем мир</b><progress></progress><button id="leave">К выбору машины</button><button id="retry" hidden>Повторить</button></div>
+</main>
+<aside id="hud" hidden>
+<div id="top"><button id="pause" aria-label="Пауза">Ⅱ</button><div><b id="where">ПЛАТО</b><small id="clock"></small></div></div>
+<div id="actions"><button id="lamp" aria-label="Фары"><svg viewBox="0 0 30 24"><path d="M13 4C34 4 34 20 13 20Q9 12 13 4M8 6L1 8M8 11L1 13M8 16L1 18"/></svg></button><button id="camera" aria-label="Камера"><svg viewBox="0 0 30 24"><path d="M2 6H9L11 3H19L21 6H28V21H2Z"/><circle cx="15" cy="13" r="5"/></svg></button><button id="full" aria-label="На весь экран">⛶</button></div>
+<div id="nav"><canvas id="map" width="400" height="400"></canvas><span>© <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> · Copernicus DEM</span></div>
+<div id="dash"><svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="99" fill="#0b102470"/>
+<g fill="none" stroke-width="6" transform="rotate(149 110 110)" stroke="#fff4"><circle cx="110" cy="110" r="92" pathLength="360" stroke-dasharray="244 360"/><circle id="rpm" stroke="#deff37" cx="110" cy="110" r="92" pathLength="360"/><circle stroke="#ff3977" stroke-width="3" cx="110" cy="110" r="101" pathLength="360" stroke-dasharray="0 204 40 360"/></g><g id="marks"></g></svg>
+<div id="gear">1</div><div id="speed">000</div><small>КМ/Ч</small><div id="dist">0.0 КМ</div></div>
+<div id="steer"><button data-key="KeyA" aria-label="Влево">‹</button><button data-key="KeyD" aria-label="Вправо">›</button></div>
+<div id="pedals"><button data-key="Space">РУЧНИК</button><button data-key="KeyS">ТОРМОЗ</button><button data-key="KeyW">ГАЗ</button></div>
+</aside>
+<dialog id="menu"><h2>ПАУЗА</h2><small id="stats"></small><label>ВРЕМЯ<input type="time" id="change"></label><button id="resume">Продолжить</button><button id="reset">Вернуть на трассу</button><button id="effects">Камера и плёнка</button><button id="exit">К выбору машины</button><small>Остановись и нажми тормоз ещё раз для заднего хода</small></dialog>
+<script type="module" src="/plateau-drive/hud.js"></script></body></html>

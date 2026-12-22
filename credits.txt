@@ -1,0 +1,75 @@
+LOLZTOWN / ПЛАТО
+
+© OpenStreetMap contributors · https://www.openstreetmap.org/copyright
+Copernicus DEM · ESA / EU
+Poly Haven · CC0 · https://polyhaven.com
+
+Lada Niva 1600 - ВАЗ-2121 «Нива»
+marcteuber (https://sketchfab.com/marcteuber)
+https://sketchfab.com/3d-models/lada-niva-1600-2121-f6f344ba44464afcaecd6e73ac59f50b
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+LOLZTOWN preview: metric transform, orientation, material adjustments and lighting. Credit author, source, CC BY 4.0 and changes. Trademarks excluded.
+
+Mercedes E Class W212
+Peter_D (https://sketchfab.com/better_peter)
+https://sketchfab.com/3d-models/mercedes-e-class-w212-119c5e10733142b197aa53b86f6aeb04
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+LOLZTOWN preview: metric transform, orientation, material adjustments and lighting. Credit author, source, CC BY 4.0 and changes. Trademarks excluded.
+
+Vaz 2105 3D model
+cherep.nikita2156 (https://sketchfab.com/cherep.nikita2156)
+https://sketchfab.com/3d-models/vaz-2105-3d-model-ba4382d8e258434a942333fa91fff7d2
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+LOLZTOWN preview: metric transform, orientation, material adjustments and lighting. Credit author, source, CC BY 4.0 and changes. Trademarks excluded.
+
+LADA Priora VAZ-2170
+EREMA_GEP (https://sketchfab.com/EREMA_GEP)
+https://sketchfab.com/3d-models/lada-priora-vaz-2170-4c67aa9408564f989460878c374dcb0f
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+LOLZTOWN preview: metric transform, orientation, material adjustments and lighting. Credit author, source, CC BY 4.0 and changes. Trademarks excluded.
+
+(Low-poly) BMW E34 (free download)
+KrStolorz (https://sketchfab.com/KrStolorz)
+https://sketchfab.com/3d-models/low-poly-bmw-e34-free-download-1baa016f2c814cd7ace8ea86a927fa4a
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+LOLZTOWN preview: metric transform, orientation, material adjustments and lighting. Credit author, source, CC BY 4.0 and changes. Trademarks excluded.
+
+BMW 335i — 때먕TV (обработка) · CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+https://commons.wikimedia.org/wiki/File:BMW_335i_-_engine_and_exhaust_sound_(YouTube_dsUE2KJEpqQ).opus
+
+# LOLZTOWN · Серпантин
+
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+- [Каток Road Roller](https://sketchfab.com/3d-models/road-roller-02c2ffa7c88f40fca1718e568adebda6) — Lassi Kaukonen. Изменения в игре — масштаб, ориентация, снег.
+- [JCB 8018 CTS](https://sketchfab.com/3d-models/jcb-8018-cts-054b85a7e7004e09a0bc5097960ed0a1) — 8bit. Изменения в игре — масштаб, обрезка основания, окраска, снег.
+- [ВАЗ-2105](https://sketchfab.com/3d-models/vaz-2105-3d-model-ba4382d8e258434a942333fa91fff7d2) — cherep.nikita2156. Изменения в игре — масштаб, материалы, снег и освещение.
+
+## Обновление дорожных работ
+
+- [Hyundai Excavator](https://sketchfab.com/3d-models/hyundai-excavator-a805e66f565a412682ac8ce45ab9ac3e) — Lassi Kaukonen, CC BY 4.0. Отделение основания, сглаживание, поворот, масштаб, снег. Заменяет прежний JCB.
+- [Barrier & Traffic Cone Pack](https://sketchfab.com/3d-models/barrier-traffic-cone-pack-23c4dfca76a24bf0b21894847867af2a) — Sabri Ayeş, CC BY 4.0. Выбор трёх объектов, изменение размеров, переупаковка в GLB.
+- Poly Haven — [Rock Face](https://polyhaven.com/a/rock_face), [Concrete Wall 004](https://polyhaven.com/a/concrete_wall_004), [Gravelly Sand](https://polyhaven.com/a/gravelly_sand), [CC0](https://polyhaven.com/license).
+
+
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
