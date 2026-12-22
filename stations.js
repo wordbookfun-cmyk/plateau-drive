@@ -1,9 +1,9 @@
 import * as T from "/plateau-drive/three/build/three.module.js";
 import { RoundedBoxGeometry } from "/plateau-drive/three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { stations, apron } from "./highway-model.js";
-import { fuels } from "./fuel.js";
-import { kit, dusk, shopLighting, forecourtLighting } from "./plateau-kit.js";
-import { surface } from "./alpine.js";
+import { stations, apron } from "./highway-model.js?v=4";
+import { fuels } from "./fuel.js?v=4";
+import { kit, dusk, shopLighting, forecourtLighting } from "./plateau-kit.js?v=4";
+import { surface } from "./alpine.js?v=4";
 const graphite = 0x313336;
 const brand = "РОСНЕФТЬ",
 	yellow = 0xffbb02,
@@ -1074,8 +1074,8 @@ export function createStations(root) {
 				const { s, g, main, detail, update, door } = entry;
 				const dist = Math.hypot(eye.x - s.X, eye.z - s.Z);
 				g.visible = dist < 800;
-				main.visible = dist < 410;
-				detail.visible = dist < 150;
+				main.visible = dist < (window.ride.economy?221:410);
+				detail.visible = dist < (window.ride.economy?85:150);
 				update();
 				if (entry.pumpGroup && dist > 150) {
 					entry.pumpGroup.traverse((o) => {

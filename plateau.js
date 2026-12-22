@@ -1,7 +1,7 @@
-import { kit, mountainLight } from "./plateau-kit.js";
-import { curbs, pools } from "./plateau-ground.js";
-import { tunnel as buildTunnel } from "./plateau-tunnel.js";
-import { guide } from "./plateau-guide.js";
+import { kit, mountainLight } from "./plateau-kit.js?v=4";
+import { curbs, pools } from "./plateau-ground.js?v=4";
+import { tunnel as buildTunnel } from "./plateau-tunnel.js?v=4";
+import { guide } from "./plateau-guide.js?v=4";
 import * as T from "three";
 import {
 	footpaths,
@@ -22,7 +22,7 @@ import {
 	parkingState,
 	describe,
 	tunnelY,
-} from "./plateau-model.js";
+} from "./plateau-model.js?v=4";
 import {
 	building,
 	roofBatches,
@@ -35,8 +35,8 @@ import {
 	oak,
 	cream,
 	glass,
-} from "./plateau-art.js";
-import { gondola } from "./plateau-lift.js";
+} from "./plateau-art.js?v=4";
+import { gondola } from "./plateau-lift.js?v=4";
 const { min, max, hypot, cos, sin } = Math;
 const point = (x, z, a) =>
 	frame(
@@ -317,7 +317,8 @@ export function plateau(root, quality, assets) {
 		{ lamps, gates, bore, updateRoad } = roadsides(world);
 	// At kilometre distances the bridge can frame the entire village.
 	// Keep silhouettes and lit windows. Cull small fittings by their own bounds.
-	const furniture = [];
+	const signs=world.children.filter(m=>m.isMesh&&!m.isInstancedMesh&&m.geometry.type==='PlaneGeometry')
+  const furniture = [];
 	for (const m of world.children) {
 		if (!["pt:lantern","pt:seat","pt:urn","pt:ski"].includes(m.name)) continue;
 		m.computeBoundingSphere();
@@ -421,7 +422,7 @@ export function plateau(root, quality, assets) {
 			pools.push([x, z, 5.72, 0.82]);
 		}
 	}
-	const lights = Array.from({ length: quality < 0.7 ? 2 : 5 }, () => {
+	const lights = Array.from({ length: window.ride.compact||quality < 0.7 ? 2 : 5 }, () => {
 		const l = new T.PointLight(0xffb66e, 0, 15, 1.65);
 		root.add(l);
 		return l;
@@ -473,11 +474,12 @@ export function plateau(root, quality, assets) {
 		lift.update(t, eye, night);
 		updateGuide(eye, t);
 		for (const { car, pose } of parked) car(pose, eye);
-		const mobile=window.ride.economy, trimRange=mobile?182:620;const distance = hypot(eye.x - 1870, eye.z - 1260);
-		world.visible = distance < 2300;
+		const mobile=window.ride.economy, trimRange=mobile?134:window.ride.lean?305:620;const distance = hypot(eye.x - 1870, eye.z - 1260);
+		world.visible = distance < 2300-945*shade
+   for(const m of signs)m.visible=eye.distanceToSquared(m.position)<(mobile?158:305)**2
 		for (const m of furniture) {
 			const {center,radius} = m.boundingSphere;
-			m.visible = eye.distanceToSquared(center) < (radius + (m.name === "pt:lantern" ? (mobile?340:660) : (mobile?105:425)))**2;
+			m.visible = eye.distanceToSquared(center) < (radius + (m.name === "pt:lantern" ? (mobile?217:window.ride.lean?400:660) : (mobile?88:window.ride.lean?210:425)))**2;
 		}
 		lighting(shade);
 		bore(eye);
@@ -493,9 +495,9 @@ export function plateau(root, quality, assets) {
 			}
 			for (let l = 0; l <= 2; l++) {
 				const range = [
-					2050,
-					mobile ? 146 : quality < 0.7 ? 215 : 344,
-					quality < 0.7 ? 78 : 102,
+					Math.min(2050,1820-1080*shade),
+     mobile ? 112 : window.ride.lean ? 205 : quality < 0.7 ? 215 : 344,
+					mobile?60:quality < 0.7 ? 78 : 102,
 				][l];
 				// Prefetch behind the same visibility threshold, prioritising visible work.
 				if (!c.layers[l] && d < range + 45)
@@ -548,7 +550,7 @@ export function plateau(root, quality, assets) {
 			}
 			if (performance.now() > deadline) break;
 		}
-		let nextRoom, closest = 74;
+		roofs.flush?.();let nextRoom, closest = 74;
 		for (const b of buildings)
 			if (b.open) {
 				const d = hypot(eye.x - b.entry.x, eye.z - b.entry.z);
@@ -581,7 +583,7 @@ export function plateau(root, quality, assets) {
 				(1 - Math.exp(-6 * min(0.2, max(0, t - (gate.userData.last ?? 0)))));
 			gate.userData.last = t;
 		}
-		if (!world.visible) {
+		if (!world.visible||distance>962) {
 			for (const light of lights) light.intensity = 0;
 		} else {
 			const nearest = lamps

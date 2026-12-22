@@ -12,3 +12,8 @@ dialog{background:#101626f5;border:1px solid #fff3;color:white;width:min(340px,9
 @media(max-width:680px) and (orientation:portrait){#lobby{padding: max(22px,env(safe-area-inset-top)) 6vw max(15px,env(safe-area-inset-bottom));background-position:center,center,49% 32%;background-size:cover,cover,auto 87%;background-color:#090c17;background-repeat:no-repeat}#title h1{font-size:22vw}#title{margin-top:6vh}section{display:grid;grid-template-columns:1.22fr 1fr;transform:none;gap:5px}section>*{padding:12px 9px}#play{grid-column:1/-1;padding:17px;font-size:21px}#presets button{padding:9px 0;flex:1}#hud #steer,#hud #pedals{gap:5px}#hud #pedals button:first-child{position:absolute;bottom:104%;right:0}#actions,#top{gap:5px}#top b{font-size:11px}#nav span{font-size:7px}#dash{--size:32vw}#hud #pedals button,#hud #steer button{width:17vw}}
 
 body>canvas{position:fixed;inset:0;width:100%!important;height:100%!important}#leave{margin:10px 0;font-size:14px;text-decoration:underline}#loading progress{max-width:100%}
+
+#recover{padding:9px 13px;background:#0e172ae6;color:var(--pop);border-radius:6px;font-weight:700;border:1px solid #deff3799}
+#telemetry{font-size:11px;margin-top:4px}
+@media(pointer:coarse){#dash{filter:none}#hud #actions button,#hud #steer button,#hud #pedals button{backdrop-filter:none}}
+@media(max-height:430px){#setup:has(#recover:not([hidden])) #presets{margin:5px 0}#recover{padding:5px 10px}}

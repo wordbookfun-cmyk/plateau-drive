@@ -1,12 +1,12 @@
-import {bistro} from './valley-rooms.js'
+import {bistro} from './valley-rooms.js?v=4'
 import * as T from 'three'
-import {rosa} from '/plateau-drive/rosa-data.js'
-import {auditedRoads} from '/plateau-drive/valley-streets.js'
-import {nextBus} from '/plateau-drive/valley-transit.js'
-import {identities,brandMarkup,alpinePrint} from './resort-brand.js'
-import {hydrateResortAssets} from './resort-assets.js'
-import {plans,clipZone} from './resort-plans.js'
-import {finish} from './resort-finishes.js'
+import {rosa} from '/plateau-drive/rosa-data.js?v=4'
+import {auditedRoads} from '/plateau-drive/valley-streets.js?v=4'
+import {nextBus} from '/plateau-drive/valley-transit.js?v=4'
+import {identities,brandMarkup,alpinePrint} from './resort-brand.js?v=4'
+import {hydrateResortAssets} from './resort-assets.js?v=4'
+import {plans,clipZone} from './resort-plans.js?v=4'
+import {finish} from './resort-finishes.js?v=4'
 
 const H=Math.hypot
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x))

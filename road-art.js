@@ -1,10 +1,10 @@
 import * as T from "/plateau-drive/three/build/three.module.js";
 import { GLTFLoader } from "/plateau-drive/three/examples/jsm/loaders/GLTFLoader.js";
 import { RoundedBoxGeometry } from "/plateau-drive/three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { at, position } from "./highway-model.js";
-import { stranded, milling, bay } from "./road-control.js";
-import { exterior } from "./drive-model.js";
-import { fleet } from "./drive-physics.js";
+import { at, position } from "./highway-model.js?v=4";
+import { stranded, milling, bay } from "./road-control.js?v=4";
+import { exterior } from "./drive-model.js?v=4";
+import { fleet } from "./drive-physics.js?v=4";
 const { PI, sin, cos, abs } = Math;
 const black = 0x202328,
 	steel = 0x777e84,
@@ -13,11 +13,11 @@ const black = 0x202328,
 	white = 0xe6e1d7,
 	orange = 0xf77613;
 const cube = new T.BoxGeometry(),
-	round = new RoundedBoxGeometry(1, 1, 1, 2, 0.095),
+	round = new RoundedBoxGeometry(1, 1, 1, window.ride.compact?1:2, 0.095),
 	rod = new T.CylinderGeometry(0.5, 0.5, 1, 12),
 	plane = new T.PlaneGeometry(),
 	cone = new T.CylinderGeometry(0.045, 0.5, 1, 14),
-	stone = new T.IcosahedronGeometry(0.5, 3),
+	stone = new T.IcosahedronGeometry(0.5, window.ride.compact?1:3),
 	wheel = new T.TorusGeometry(0.117, 0.033, 6, 16);
 const visor = new T.CylinderGeometry(
 	0.165,

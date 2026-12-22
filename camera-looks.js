@@ -25,7 +25,7 @@ const optics = [
 	["scope", "Горизонтальные блики"],
 	["gate", "Проектор · засветка и дрожание"],
 ];
-const fragmentShader = `
+const fragmentShader = (window.ride.compact?"#define MOBILE_FILM\n":"") + `
 varying vec2 st;
 uniform sampler2D frame;
 uniform vec2 size;
@@ -48,9 +48,13 @@ vec3 glow(vec2 p){
 }
 vec3 halo(vec2 p,vec2 h){
  vec2 k=h*vec2(1.,-1.);
+ #ifdef MOBILE_FILM
+ return .25*(glow(p+h)+glow(p-h)+glow(p+k)+glow(p-k));
+ #else
  return .125*(glow(p+h)+glow(p-h)+glow(p+k)+glow(p-k)
  +glow(p+vec2(h.x*2.,0))+glow(p-vec2(h.x*2.,0))
  +glow(p+vec2(0,h.y*2.))+glow(p-vec2(0,h.y*2.)));
+ #endif
 }
 // Display-referred split toning. Anchor the toe so that dark asphalt
 // and tyre tracks remain legible, even with the silver retention curve.

@@ -1,3 +1,4 @@
+import {variants} from './mobile-assets.js?v=4'
 const $=id=>document.getElementById(id)
 const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0
 const params=new URLSearchParams(location.search)
@@ -16,16 +17,28 @@ function options(){
 for(const btn of document.querySelectorAll('[data-at]'))btn.onclick=()=>{hour.value=btn.dataset.at;options()}
 hour.oninput=car.onchange=options;options()
 // A tab discard can skip pagehide entirely. Keep a small, per-tab checkpoint.
-const tripKey='plateau.trip.v2'
+const tripKey='plateau.trip.v2', backupKey='plateau.lastDrive.v4'
+const report={max:0,slow:0,losses:0,prev:0}
+function backup(){
+ try{
+  const s=JSON.parse(localStorage.getItem(backupKey))
+  if(!s||Date.now()-s.at>6*3600e3||s.at>Date.now()+60000)return
+  if(![s.x,s.y,s.z,s.a,s.odo,s.s,s.at,s.trip].every(Number.isFinite)||Math.abs(s.x)>16000||Math.abs(s.z)>16000)return
+  if(!Array.from(car.options).some(o=>o.value===s.car)||!Array.from(road.options).some(o=>o.value===s.road))return
+  if(!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(s.time)||![0,1,2].includes(s.lights))return
+  return s
+ }catch{}
+}
 let checkpointAt=-Infinity, recoveryTimer, settleAt=Infinity
-function forget(){
+function forget(preserve=false){
+ try{if(!preserve&&backup()?.trip===history.state?.trip)localStorage.removeItem(backupKey)}catch{}
  try{sessionStorage.removeItem(tripKey)}catch{}
  history.replaceState(null,'',location.href)
 }
 function readTrip(){
  if(!history.state?.trip)return null
  try{
-  const s=JSON.parse(sessionStorage.getItem(tripKey))
+  const s=JSON.parse(sessionStorage.getItem(tripKey))||backup()
   if(s?.trip!==history.state.trip||Date.now()-s.at>6*3600e3||s.car!==car.value||s.road!==road.value)return null
   if(![s.x,s.y,s.z,s.a,s.odo,s.s,s.at].every(Number.isFinite)||Math.abs(s.x)>16000||Math.abs(s.z)>16000)return null
   return s
@@ -35,7 +48,9 @@ function saveTrip(){
  if(!game?.car||!history.state?.trip)return
  const {x,y,z,s,a,odo}=game.car
  const data={trip:history.state.trip,at:Date.now(),x,y,z,s,a,odo,lights:game.lights,time:time.value,car:car.value,road:road.value}
- try{sessionStorage.setItem(tripKey,JSON.stringify(data))}catch{}
+ const json=JSON.stringify({...data,maxMs:report.max,slow:report.slow,losses:report.losses})
+ try{sessionStorage.setItem(tripKey,json)}catch{}
+ try{localStorage.setItem(backupKey,json)}catch{}
 }
 const down=new Map()
 const key=(code,on)=>document.body.dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{code,bubbles:true,cancelable:true}))
@@ -116,6 +131,8 @@ for(let j=0;j<=32;j++){
 function pause(){
  if(!game||ride.paused)return
  saveTrip();clear();window.dispatchEvent(new Event('blur'))
+ report.prev=0
+ $('telemetry').textContent='Пик '+report.max+' мс · Кадры > 50 мс  '+report.slow+' · Сбои WebGL  '+report.losses
  ride.paused=true;ride.audio?.suspend();$('change').value=time.value;menu.showModal()
 }
 function resume(){
@@ -174,7 +191,13 @@ document.addEventListener('visibilitychange',()=>{
 })
 let prevSpeed=-1,prevGear='',prevLights=-1
 const ride=window.ride={
- touch,paused:false,message:$('message'),snapshot:readTrip(),lost:false,generation:0,
+ touch,compact:false,
+ asset(url){
+  if(!this.compact)return url
+  const k=url.lastIndexOf('/')+1,name=url.slice(k)
+  return variants.has(name)?url.slice(0,k)+'m/'+name:url
+ },
+ paused:false,message:$('message'),snapshot:readTrip(),lost:false,generation:0,
  restoreCar(b){
   if(!this.snapshot)return
   const {x,y,z,a,s,odo}=this.snapshot
@@ -184,7 +207,7 @@ const ride=window.ride={
   const canvas=renderer.domElement
   canvas.addEventListener('webglcontextlost',event=>{
    event.preventDefault()
-   this.lost=true
+   this.lost=true;report.losses++;report.prev=0
    saveTrip();clear();window.dispatchEvent(new Event('blur'));this.audio?.suspend()
    waitScreen('Восстанавливаем графику…')
    clearTimeout(recoveryTimer)
@@ -207,6 +230,12 @@ const ride=window.ride={
  },
  update(ms){
  if(this.lost)return
+ if(report.prev){
+  const gap=ms-report.prev
+  report.max=Math.max(report.max,Math.round(gap))
+  if(gap>50.5)report.slow++
+ }
+ report.prev=ms
  if($('hud').hidden){
   $('lobby').hidden=true;$('hud').hidden=false
   settleAt=ms+30000
@@ -249,20 +278,41 @@ $('setup').onsubmit=async e=>{
  history.replaceState(ride.snapshot?{trip:ride.snapshot.trip,tries:1}:{trip:Date.now(),tries:0},'','/plateau-drive/?'+params)
  if(window.AudioContext){ride.audio=new AudioContext();ride.audio.resume()}
 
+ ride.compact=touch&&quality.value!=='HIGH'
+ if(ride.compact){
+  const T=await import('three')
+  T.DefaultLoadingManager.setURLModifier(url=>ride.asset(url))
+ }
  ride.stage('Загружаем перевал')
  await ride.frame()
- initMap(...await Promise.all([import('./highway-model.js'),import('./plateau-model.js')]))
- await import('./ride.js')
+ initMap(...await Promise.all([import('./highway-model.js?v=4'),import('./plateau-model.js?v=4')]))
+ await import('./ride.js?v=4')
  }catch(err){fail(err)}
 }
 if(ride.snapshot){
  if(history.state.tries){
-  forget();ride.snapshot=null;quality.value='LOW'
+  forget(true);ride.snapshot=null;quality.value='LOW'
   $('help').textContent='Повторный сбой графики. Выбран лёгкий режим.'
  }else{
   hour.value=ride.snapshot.time
   if(touch)quality.value='LOW'
   $('setup').requestSubmit()
+ }
+}
+// iOS may restart the renderer with neither history.state nor sessionStorage.
+// Never automatically loop into a failing scene. Offer one explicit recovery.
+if(!ride.snapshot){
+ const saved=backup()
+ if(saved){
+  const restore=$('recover')
+  restore.hidden=false
+  restore.textContent='Вернуться в заезд · '+car.querySelector('[value="'+saved.car+'"]').textContent
+  restore.onclick=()=>{
+   car.value=saved.car;road.value=saved.road;hour.value=saved.time
+   if(touch)quality.value='LOW'
+   ride.snapshot=saved
+   $('setup').requestSubmit()
+  }
  }
 }
 

@@ -1,4 +1,4 @@
-import { zones } from "./road-control.js";
+import { zones } from "./road-control.js?v=4";
 
 const unit = (x) => Math.max(0, Math.min(1, x));
 export const fields = [

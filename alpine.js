@@ -1,5 +1,5 @@
 import * as T from "three";
-import { position, opening, start, length, at } from "./highway-model.js";
+import { position, opening, start, length, at } from "./highway-model.js?v=4";
 
 const maps = new Map(), images = new Map();
 const imageLoader = new T.ImageLoader();
@@ -25,7 +25,7 @@ export function surface(name, repeat = 1) {
 			tex.colorSpace = T.SRGBColorSpace;
 		tex.wrapS = tex.wrapT = T.RepeatWrapping;
 		tex.repeat.setScalar(repeat);
-		tex.anisotropy = 8;
+		tex.anisotropy = window.ride.compact ? (name==="pave"?4:2) : 8;
 		maps.set(key, tex);
 	}
 	return maps.get(key);
@@ -137,19 +137,31 @@ export function roadside() {
 		const first = rows[0][0],
 			last = rows.at(-1)[0];
 		function sweep(material, profile, step) {
+   if(window.ride.compact)step*=material===steel?1.28:1.52
+   const coarse=[]
+   function span(a,b,len,side){
+    const picks=material===steel?[0,3,8,11,15]:material===snow?[0,2,6,10,13]:[0,2,4]
+    for(let j=1;j<picks.length;j++){
+     const lo=picks[j-1],hi=picks[j]
+     if(hi>=len)throw Error("Road profile changed")
+     if(side===1)coarse.push(a+lo,a+hi,b+lo,b+lo,a+hi,b+hi)
+     else coarse.push(a+hi,a+lo,b+lo,a+hi,b+lo,b+hi)
+    }
+   }
 			const xyz = [],
 				uv = [],
 				rgb = [],
 				idx = [];
 			for (const side of [-1, 1]) {
-				let prev = null;
+				let prev = null, anchor=null, width=0;
 				const count = Math.ceil((last - first) / step);
 				for (let i = 0; i <= count; i++) {
 					const s = first + ((last - first) * i) / count,
 						p = at(s);
 					if (s <= start + 32 || s >= length - 14 || opening(s, side)) {
-						prev = null;
-						continue;
+						if(anchor!==prev)span(anchor,prev,width,side)
+      anchor=prev=null
+      continue;
 					}
 					const section = profile(s, side, p[2]),
 						n = xyz.length / 3;
@@ -165,8 +177,14 @@ export function roadside() {
 							else idx.push(a, a - 1, b - 1, a, b - 1, b);
 						}
 					}
-					prev = n;
-				}
+					width=section.length
+     if(anchor===null)anchor=n
+     if((n-anchor)/width>=Math.max(2,Math.floor(3.5/step))){
+      span(anchor,n,width,side);anchor=n
+     }
+     prev=n
+    }
+    if(anchor!==prev)span(anchor,prev,width,side)
 			}
 			if (!idx.length) return;
 			const g = new T.BufferGeometry();
@@ -179,7 +197,8 @@ export function roadside() {
 			g.setIndex(idx);
 			g.computeVertexNormals();
 			const mesh = new T.Mesh(g, material);
-			mesh.receiveShadow = true;
+			mesh.userData.strip={full:g.index,far:new T.Uint16BufferAttribute(coarse,1),cap:material===cap}
+   mesh.receiveShadow = true;
 			group.add(mesh);
 		}
 		sweep(steel, () => beam, 1.3);

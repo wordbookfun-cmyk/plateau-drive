@@ -15,10 +15,10 @@ import {
 	alloy,
 	lamp,
 	frost,
-} from "./plateau-kit.js";
-import { crowns } from "./alpine.js";
+} from "./plateau-kit.js?v=4";
+import { crowns } from "./alpine.js?v=4";
 import * as T from "three";
-import { frame, height } from "./plateau-model.js";
+import { frame, height } from "./plateau-model.js?v=4";
 const oak = 0x84533a,
 	steel = 0x39434e,
 	coal = 0x252a31,
@@ -103,7 +103,15 @@ export function batch(parent) {
 					ctx.fill();
 				}
 			}
-			const map = new T.CanvasTexture(c);
+			let board=c
+   if(window.ride.compact&&Math.max(c.width,c.height)>512){
+    board=document.createElement('canvas')
+    const scale=512/Math.max(c.width,c.height)
+    board.width=Math.round(c.width*scale);board.height=Math.round(c.height*scale)
+    board.getContext('2d').drawImage(c,0,0,board.width,board.height)
+    c.width=c.height=1
+   }
+   const map = new T.CanvasTexture(board);
 			map.colorSpace = T.SRGBColorSpace;
 			map.anisotropy = 4;
 			boards.set(
@@ -141,7 +149,51 @@ export function batch(parent) {
 export function roofBatches(world, buildings) {
 	const capacity = buildings.reduce((count,b) => count + b.p.length +
 		b.holes.reduce((sum,hole) => sum+hole.length+2,0), 0) * 12;
-	function batch(mat){
+	if(window.ride.singleTerrain){
+   function roofBuffer(mat){
+    const geometry=new T.BufferGeometry(),parts=[]
+    for(const key of ['position','normal']){
+     const a=new T.BufferAttribute(new Float32Array(capacity*3),3)
+     a.setUsage(T.DynamicDrawUsage);geometry.setAttribute(key,a)
+    }
+    const index=new T.BufferAttribute(new Uint32Array(capacity),1)
+    index.setUsage(T.DynamicDrawUsage);geometry.setIndex(index)
+    const mesh=new T.Mesh(geometry,mat)
+    mesh.visible=false;mesh.frustumCulled=false
+    mesh.castShadow=mesh.receiveShadow=true;world.add(mesh)
+    let offset=0,dirty=false
+    return {
+     add(group,g){
+      const n=g.attributes.position.count
+      if(offset+n>capacity)throw Error('Roof capacity exceeded')
+      for(const key of ['position','normal']){
+       const dst=geometry.attributes[key]
+       dst.array.set(g.attributes[key].array,offset*3)
+       dst.addUpdateRange(offset*3,n*3);dst.needsUpdate=true
+      }
+      parts.push({group,start:offset,end:offset+n})
+      offset+=n;dirty=true
+     },
+     show(){dirty=true},
+     flush(){
+      if(!dirty)return
+      dirty=false
+      let n=0
+      for(const part of parts)if(part.group.userData.roofOn)
+       for(let i=part.start;i<part.end;i++)index.array[n++]=i
+      mesh.visible=n>0;geometry.setDrawRange(0,n)
+      if(n){index.clearUpdateRanges();index.addUpdateRange(0,n);index.needsUpdate=true}
+     }
+    }
+   }
+   const top=roofBuffer(snowRoof),side=roofBuffer(gableMat)
+   return {
+    add(group,a,b){top.add(group,a);side.add(group,b)},
+    show(group,on){group.userData.roofOn=on;top.show();side.show()},
+    flush(){top.flush();side.flush()}
+   }
+  }
+  function batch(mat){
 		const mesh = new T.BatchedMesh(buildings.length,capacity,0,mat);
 		mesh.visible = false;
 		mesh.frustumCulled = false;

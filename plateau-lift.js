@@ -1,8 +1,8 @@
-import { kit, alloy, paving, lamp } from "./plateau-kit.js";
+import { kit, alloy, paving, lamp } from "./plateau-kit.js?v=4";
 import * as T from "three";
-import { height, frame, lifts } from "./plateau-model.js";
-import { batch, glow, steel, coal, snow } from "./plateau-art.js";
-import { relief } from "./highway-model.js";
+import { height, frame, lifts } from "./plateau-model.js?v=4";
+import { batch, glow, steel, coal, snow } from "./plateau-art.js?v=4";
+import { relief } from "./highway-model.js?v=4";
 const { sin, cos, PI, hypot, min, max } = Math;
 const span = 122,
 	dwell = 14,
@@ -406,7 +406,8 @@ export function gondola(root, enabled) {
 			const q = phase(clock, c.id);
 			c.g.position.set(...q.p);
 			c.g.rotation.y = -q.angle;
-			c.g.visible = c.g.position.distanceTo(eye) < 1190;
+			c.g.visible = c.g.position.distanceTo(eye) < (window.ride.economy?428:890);
+   for(const mesh of c.g.children)if(mesh.geometry?.type==='PlaneGeometry')mesh.visible=c.g.position.distanceToSquared(eye)<110*110
 			if (c.open !== q.open) {
 				c.open = q.open;
 				for (const attr of c.doors) {
@@ -420,7 +421,7 @@ export function gondola(root, enabled) {
 			const f = (clock / 115 + c.k / 5) % 1;
 			c.g.position.set(...c.get(c.side > 0 ? f : 1 - f, c.side));
 			c.g.rotation.y = -c.angle;
-			c.g.visible = c.g.position.distanceTo(eye) < 740;
+			c.g.visible = c.g.position.distanceTo(eye) < (window.ride.economy?248:580);
 		}
 	}
 	function ride(p, cam, pressed = false) {

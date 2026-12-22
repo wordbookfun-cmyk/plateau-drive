@@ -1,4 +1,4 @@
-import {winterState} from "./winter-state.js";
+import {winterState} from "./winter-state.js?v=4";
 export const fuels = {
 	AI92: { name: "АИ-92", ron: 92, price: 58, color: "#79b768" },
 	AI95: { name: "АИ-95", ron: 95, price: 64, color: "#ffbe24" },

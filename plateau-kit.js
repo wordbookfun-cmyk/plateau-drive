@@ -21,7 +21,7 @@ export const mountainHaze = { value: false };
 const loader = new T.TextureLoader();
 
 async function layers() {
-	const n = matchMedia("(pointer:coarse)").matches ? 512 : 1024,
+	const n = window.ride.compact ? 384 : window.ride.touch ? 512 : 1024,
 		count = 10;
 	const canvas = document.createElement("canvas");
 	canvas.width = canvas.height = n;
@@ -38,15 +38,17 @@ async function layers() {
 		return ctx.getImageData(0, 0, n, n).data;
 	}
 	const read = async (name) => {
-		const r = await fetch("/plateau-drive/pt-" + name + ".webp");
+		const r = await fetch(window.ride.asset("/plateau-drive/pt-" + name + ".webp"));
 		if (!r.ok) throw Error(name);
 		return createImageBitmap(await r.blob(), {
 			imageOrientation: "flipY",
 			colorSpaceConversion: "none",
 		});
 	};
-	await Promise.all(
-		Array.from({ length: count }, async (_, i) => {
+	let next=0
+  async function loadLayer(){
+   while(next<count){
+    const i=next++
 			const [d, v, r] = await Promise.all(
 				["d", "n", "r"].map((k) => read(k + i)),
 			);
@@ -54,9 +56,11 @@ async function layers() {
 			const p = pixels(v),
 				q = pixels(r);
 			for (let j = 0; j < size; j += 4) p[j + 3] = q[j];
-			normal.image.data.set(p, i * size);
-		}),
-	);
+			normal.image.data.set(p, i * size)
+   }
+  }
+  await Promise.all(Array.from({length:window.ride.touch?2:5},loadLayer))
+  canvas.width=canvas.height=1
 	for (const a of [albedo, normal]) {
 		a.wrapS = a.wrapT = T.RepeatWrapping;
 		a.magFilter = T.LinearFilter;
@@ -632,7 +636,7 @@ export function mountainLight(
 	const shade = sun.shadow;
 	if (
 		!state.center ||
-		state.center.distanceTo(center) > 3.2 ||
+		state.center.distanceTo(center) > (window.ride.economy?5.3:3.2) ||
 		Math.abs(state.night-dark) > .025 ||
 		state.direction.distanceToSquared(direction) > .000004 ||
 		state.age < 6 ||

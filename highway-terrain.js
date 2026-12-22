@@ -5,10 +5,10 @@ import {
 	inside,
 	parking,
 	post,
-} from "./plateau-model.js";
-import { mountainHaze } from "./plateau-kit.js";
-import { groundMaterial } from "./plateau-ground.js";
-import { surface, crowns, winterCrown } from "./alpine.js";
+} from "./plateau-model.js?v=4";
+import { mountainHaze } from "./plateau-kit.js?v=4";
+import { groundMaterial } from "./plateau-ground.js?v=4";
+import { surface, crowns, winterCrown } from "./alpine.js?v=4";
 import * as T from "/plateau-drive/three/build/three.module.js";
 import {
 	points,
@@ -17,7 +17,7 @@ import {
 	ground,
 	relief,
 	start,
-} from "./highway-model.js";
+} from "./highway-model.js?v=4";
 
 export function landscape(root, bank, { twigs, card }, quality) {
 	const needles = new T.MeshLambertMaterial({
@@ -370,7 +370,7 @@ export function landscape(root, bank, { twigs, card }, quality) {
 				const far = [];
 				for (const row of rows) {
 					const [x, y, z] = row;
-					const limit = quality * 68 + 12;
+					const limit = window.ride.economy ? 32 : quality * 68 + 12;
 					if (
 						(eye.x - x) ** 2 + (eye.y - y) ** 2 + (eye.z - z) ** 2 <
 						limit * limit
@@ -509,7 +509,7 @@ export function landscape(root, bank, { twigs, card }, quality) {
   }
   return dst
  }
- const lodTiles=window.ride.touch?slopes.filter(t=>!t.outer&&t.mesh.geometry.attributes.position.count===2401):[]
+ const lodTiles=slopes.filter(t=>!t.outer&&t.mesh.geometry.attributes.position.count===2401)
  const groundBatch = new T.BatchedMesh(
 		slopes.length+lodTiles.length,
 		lodTiles.length*used.length+slopes.reduce((n, t) => n + t.mesh.geometry.attributes.position.count, 0),
@@ -524,7 +524,7 @@ export function landscape(root, bank, { twigs, card }, quality) {
 		tile.id = groundBatch.addInstance(
 			groundBatch.addGeometry(tile.mesh.geometry),
 		);
-		if(window.ride.touch&&!tile.outer&&tile.mesh.geometry.attributes.position.count===2401){
+		if(!tile.outer&&tile.mesh.geometry.attributes.position.count===2401){
     tile.full=groundBatch.getGeometryIdAt(tile.id)
     tile.low=groundBatch.addGeometry(compact(tile.mesh.geometry))
     tile.coarse=false
@@ -589,7 +589,7 @@ export function landscape(root, bank, { twigs, card }, quality) {
 			if (t.outer) continue;
 			const d = eye.distanceTo(t.center);
 			if(t.low!==undefined){
-    const far=window.ride.economy&&d>(t.coarse?295:355)
+    const far=d>(window.ride.economy?(t.coarse?226:278):(t.coarse?490:570))
     if(far!==t.coarse){
      groundBatch.setGeometryIdAt(t.id,far?t.low:t.full)
      t.coarse=far
@@ -622,7 +622,7 @@ export function landscape(root, bank, { twigs, card }, quality) {
 				t.rocks = t.hasNear = false;
 			}
 			for (const m of t.trees) {
-				if (m.userData.species === 2) m.geometry = window.ride.economy ? (d>195?distantRock:d>117?midRock:rock) : d > 235 ? distantRock : rock;
+				if (m.userData.species === 2) m.geometry = window.ride.economy ? (d>138?distantRock:d>75?midRock:rock) : d > 235 ? distantRock : d>135?midRock:rock;
 				m.visible =
 					d < quality * 900 && (m.userData.total > 0 || nearbyCards.has(m));
 				if (m.visible)

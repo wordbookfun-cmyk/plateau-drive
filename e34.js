@@ -1,11 +1,11 @@
 import { mergeGeometries } from "/plateau-drive/three/examples/jsm/utils/BufferGeometryUtils.js";
-import { vertices, indices } from "./e34-glove.js";
-import { drawMirrors } from "./drive-cabin.js";
+import { vertices, indices } from "./e34-glove.js?v=4";
+import { drawMirrors } from "./drive-cabin.js?v=4";
 import * as T from "/plateau-drive/three/build/three.module.js";
 import { RoundedBoxGeometry } from "/plateau-drive/three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { start, opening } from "./highway-model.js";
-import { glasshouse } from "./e34-glass.js";
-import { controls, headRig } from "./e34-view.js";
+import { start, opening } from "./highway-model.js?v=4";
+import { glasshouse } from "./e34-glass.js?v=4";
+import { controls, headRig } from "./e34-view.js?v=4";
 const { PI, sin, cos, abs, min, max, hypot } = Math,
 	tau = 2 * PI,
 	V = T.Vector3;

@@ -1,7 +1,7 @@
 import * as T from 'three'
-import {coachPose} from './arrival.js'
-import {quickCatalog,marketSite} from './valley-rooms.js'
-import {drawAd} from './ad-art.js'
+import {coachPose} from './arrival.js?v=4'
+import {quickCatalog,marketSite} from './valley-rooms.js?v=4'
+import {drawAd} from './ad-art.js?v=4'
 const motor=[
  {id:'ad-road-pass',title:'Трасса · City Pass',d:555,near:19,face:'pass'},
  {id:'ad-road-fries',title:'Трасса · McDonald’s',d:968,near:15,face:'fries',rear:'grocery',reverseTitle:'Трасса · «Перекрёсток»'},

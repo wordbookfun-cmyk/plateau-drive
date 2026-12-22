@@ -1,9 +1,9 @@
-import { fields, weatherCar, coating, wheelMotion } from "./winter-state.js";
+import { fields, weatherCar, coating, wheelMotion } from "./winter-state.js?v=4";
 
 import * as T from "/plateau-drive/three/build/three.module.js";
-import { Car, step, fleet, clamp, surface } from "./drive-physics.js";
-import { contact, lotAt } from "./highway-model.js";
-import { exterior } from "./drive-model.js";
+import { Car, step, fleet, clamp, surface } from "./drive-physics.js?v=4";
+import { contact, lotAt } from "./highway-model.js?v=4";
+import { exterior } from "./drive-model.js?v=4";
 
 const { sin, cos, abs, hypot } = Math,
 	V = T.Vector3;
@@ -663,14 +663,14 @@ export function garage(scene, camera, renderer, map, host) {
 		try {
 			if (!cache.has(c)) {
 				const vehicle = await exterior(c);
-				const { lensPass } = await import("./e34-view.js");
+				const { lensPass } = await import("./e34-view.js?v=4");
 				lens ??= lensPass();
 				if (c.id === "bmw-e34") {
-					const { e34 } = await import("./e34.js");
+					const { e34 } = await import("./e34.js?v=4");
 
 					cache.set(c, [vehicle, e34(vehicle.shell)]);
 				} else {
-					const { cockpitFor } = await import("./cockpit.js");
+					const { cockpitFor } = await import("./cockpit.js?v=4");
 					cache.set(c, [vehicle, await cockpitFor(c, vehicle.shell)]);
 				}
 			}
@@ -953,7 +953,7 @@ export function garage(scene, camera, renderer, map, host) {
 	const down = (k) => Number(keys.has(k));
 	let lastDashboard = "",
 		lastPanel = "";
-	function tick(dt, time) {
+	let glassDt=0;function tick(dt, time) {
 		if (!b) return;
 		if (!host.player()) {
 			fuel.pause();
@@ -1232,7 +1232,11 @@ export function garage(scene, camera, renderer, map, host) {
 			cam,
 			wheels: model.pivots.map((p) => p.children[0].children.length),
 		});
-		cockpit.glass?.update(dt, night, intensity, b, inside ? audio : null);
+		glassDt+=dt
+  if(inside||glassDt>=.12){
+   cockpit.glass?.update(glassDt,night,intensity,b,inside?audio:null)
+   glassDt=0
+  }
 		if (inside)
 			cockpit.update(b, renderer, scene, root, dt, {
 				mode,

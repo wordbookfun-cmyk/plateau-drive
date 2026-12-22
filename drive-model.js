@@ -1,4 +1,4 @@
-import { winterFinish } from "./winter-finish.js";
+import { winterFinish } from "./winter-finish.js?v=4";
 import * as T from "/plateau-drive/three/build/three.module.js";
 import { GLTFLoader } from "/plateau-drive/three/examples/jsm/loaders/GLTFLoader.js";
 const V = T.Vector3;
@@ -69,7 +69,7 @@ function split(o, pivots, c) {
 	if (!buckets[4].length) o.visible = false;
 }
 export async function exterior(c, { staticSnow = false } = {}) {
-	const res=await fetch("/plateau-drive/"+c.id+".model");if(!res.ok)throw Error(c.id);const bytes=await res.arrayBuffer();const decoded=typeof DecompressionStream!=="undefined"?await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer():(await import("/plateau-drive/three/examples/jsm/libs/fflate.module.js")).gunzipSync(new Uint8Array(bytes)).buffer; const shell=(await new GLTFLoader().parseAsync(decoded,"/")).scene;
+	const res=await fetch(window.ride.asset("/plateau-drive/"+c.id+".model"));if(!res.ok)throw Error(c.id);const decoded=res.body&&typeof DecompressionStream!=="undefined"?await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer():(await import("/plateau-drive/three/examples/jsm/libs/fflate.module.js")).gunzipSync(new Uint8Array(await res.arrayBuffer())).buffer; const shell=(await new GLTFLoader().parseAsync(decoded,"/")).scene;
 	const box = new T.Box3().setFromObject(shell, true),
 		center = box.getCenter(new V());
 	shell.position.set(-center.x, -box.min.y, -center.z);

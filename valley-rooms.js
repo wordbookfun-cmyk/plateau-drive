@@ -1,9 +1,9 @@
 import {mergeGeometries} from '/plateau-drive/three/examples/jsm/utils/BufferGeometryUtils.js'
 import * as T from 'three'
-import {surface} from './lighting.js'
-import {marketStreetSite} from '/plateau-drive/valley-streets.js'
+import {surface} from './lighting.js?v=4'
+import {marketStreetSite} from '/plateau-drive/valley-streets.js?v=4'
 import {RoundedBoxGeometry} from '/plateau-drive/three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import {valleyVenues,venueSpot} from '/plateau-drive/valley-venues.js'
+import {valleyVenues,venueSpot} from '/plateau-drive/valley-venues.js?v=4'
 
 // Shared by the promenade, the raised Lavanda deck and the indoor dining rooms.
 // The original deck model uses world-space Y. Keep its exact seat and cup heights.

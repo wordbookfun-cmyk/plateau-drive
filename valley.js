@@ -1,23 +1,23 @@
-import {roadworks} from "./roadworks.js"
-import {assigned} from "./road-control.js"
-import {createStations} from "./stations.js"
-import {lotAt,contact as lotContact} from "./highway-model.js"
-import {highway} from './highway.js'
-import {nearest} from './highway-model.js'
+import {roadworks} from "./roadworks.js?v=4"
+import {assigned} from "./road-control.js?v=4"
+import {createStations} from "./stations.js?v=4"
+import {lotAt,contact as lotContact} from "./highway-model.js?v=4"
+import {highway} from './highway.js?v=4'
+import {nearest} from './highway-model.js?v=4'
 import {mergeGeometries} from '/plateau-drive/three/examples/jsm/utils/BufferGeometryUtils.js';
-import {alpinePrint} from './resort-brand.js';
-import { alpineGlass, alpineWater, quayLights, surface, cinemaRequested } from './lighting.js';
-import {makeResortFront,resortWalkway,hubFloor,hubSidewalkOwned,serviceIds} from './resort-front.js';
-import {advertising,adTreeClear} from './valley-ads.js';
-import {bistro,wayfinding,cityRestaurants,quickCatalog,marketSite} from './valley-rooms.js';
-import { chairAt, terraceTables, terraceFloor } from './terrace-layout.js';
+import {alpinePrint} from './resort-brand.js?v=4';
+import { alpineGlass, alpineWater, quayLights, surface, cinemaRequested } from './lighting.js?v=4';
+import {makeResortFront,resortWalkway,hubFloor,hubSidewalkOwned,serviceIds} from './resort-front.js?v=4';
+import {advertising,adTreeClear} from './valley-ads.js?v=4';
+import {bistro,wayfinding,cityRestaurants,quickCatalog,marketSite} from './valley-rooms.js?v=4';
+import { chairAt, terraceTables, terraceFloor } from './terrace-layout.js?v=4';
 import * as T from 'three';
 import { RoundedBoxGeometry } from '/plateau-drive/three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { resortSites, liftLine, olympiaCap } from '/plateau-drive/resort-layout.js';
-import { rosa, approach } from '/plateau-drive/rosa-data.js';
-import {busAt,busStops,carsAt} from '/plateau-drive/valley-transit.js';
-import {lowerCorridor,valleyTerminal,terminalTrack} from '/plateau-drive/valley-lifts-data.js';
-import {valleyFronts,valleyYards,furniture,freeStreetObject,auditedRoads,auditedRoadPlot,roadSurfaceClear,auditedRoadOffset,stationPlatform,marketServiceRoad,marketServiceCrossing,marketServiceWalk} from '/plateau-drive/valley-streets.js';
+import { resortSites, liftLine, olympiaCap } from '/plateau-drive/resort-layout.js?v=4';
+import { rosa, approach } from '/plateau-drive/rosa-data.js?v=4';
+import {busAt,busStops,carsAt} from '/plateau-drive/valley-transit.js?v=4';
+import {lowerCorridor,valleyTerminal,terminalTrack} from '/plateau-drive/valley-lifts-data.js?v=4';
+import {valleyFronts,valleyYards,furniture,freeStreetObject,auditedRoads,auditedRoadPlot,roadSurfaceClear,auditedRoadOffset,stationPlatform,marketServiceRoad,marketServiceCrossing,marketServiceWalk} from '/plateau-drive/valley-streets.js?v=4';
 const { sin, cos, PI, atan2, hypot } = Math;
 
 const [trackA,trackB]=approach.rails[0],trackLength=hypot(trackB[0]-trackA[0],trackB[1]-trackA[1]);
@@ -212,8 +212,8 @@ export function valley(root, glow, olympia=false, streets=false, alpine) {
 		c.height = h;
 		paint(c.getContext('2d'));
 		let surfaceCanvas=c;
-		if(window.ride.touch && Math.max(w,h)>512){
-			const small=document.createElement('canvas'), k=512/Math.max(w,h);
+		const cap=window.ride.compact?256:window.ride.touch?512:768; if(Math.max(w,h)>cap){
+			const small=document.createElement('canvas'), k=cap/Math.max(w,h);
 			small.width=Math.max(1,Math.round(w*k));small.height=Math.max(1,Math.round(h*k));
 			small.getContext('2d').drawImage(c,0,0,small.width,small.height);
 			surfaceCanvas=small;c.width=c.height=1;
@@ -271,7 +271,7 @@ export function valley(root, glow, olympia=false, streets=false, alpine) {
 		// the smaller mullions and balcony rails stream in.
 		const facade=geo===boxGeo&&h>=1.38&&w>=.62&&d<=.45&&y>1.3;
 		const tier=facade?0:scale<.65||geo===boxGeo&&thin<.12&&cross<.42?1:scale<2.35||geo===boxGeo&&thin<.19&&cross<3.05?2:0;
-		const grid=tier?64:192,cx=Math.floor(x/grid),cz=Math.floor(z/grid);
+		const grid=geo.name.startsWith("winter-fir-")?40:tier?64:192,cx=Math.floor(x/grid),cz=Math.floor(z/grid);
 		const key = [geo.id,mat.id,cx,cz,tier,priority?1:0].join();
 		if (!batches.has(key)) batches.set(key, { geo, mat, items: [],tier,priority,cx:(cx+.5)*grid,cz:(cz+.5)*grid });
 		tmp.rotation.set(tilt, angle, roll, 'YXZ');
@@ -660,7 +660,7 @@ export function valley(root, glow, olympia=false, streets=false, alpine) {
 		const open=(x,z,r)=>roadSurfaceClear(x,z,r)&&freeStreetObject(x,z,Math.min(.22,r))&&
 			bridges.every(([a,b])=>walkGap(x,z,a,b)>10**2);
 		function drift(e,u,v,len,width,height,key){
-			const base=vertices.length/3,rows=10,cols=6,center=e.at(u,v);
+			const base=vertices.length/3,rows=window.ride.compact?6:10,cols=window.ride.compact?4:6,center=e.at(u,v);
 			if(!open(...center,width*.5)||!open(...e.at(u-len*.41,v),width*.44)||!open(...e.at(u+len*.41,v),width*.44))return;
 			for(let j=0;j<=rows;j++){
 				const q=j/rows,ridge=Math.sin(PI*q)**.67;
@@ -2459,8 +2459,7 @@ export function valley(root, glow, olympia=false, streets=false, alpine) {
 			idx = [],
 			uv = [];
 		if(side===1)continue;
-        const nx = 301,
-			nz = 98;
+        const stride=window.ride.compact?2:1, nx=300/stride+1,nz=Math.ceil(97/stride)+1;
 		function terrain(x, d) {
 			const z = hillside(x,side) + side*d;
 			const roll = noise(x * 0.005 + 15, d * 0.004);
@@ -2473,8 +2472,7 @@ export function valley(root, glow, olympia=false, streets=false, alpine) {
 		}
 		for (let j = 0; j < nz; j++)
 			for (let i = 0; i < nx; i++) {
-				const x = (i - 150) * 10,
-					d = j * 6 + j * j * 0.085,
+				const x = (i*stride - 150) * 10, row=Math.min(j*stride,97), d=row*6+row*row*.085,
 					[, y, z] = terrain(x, d);
 				pos.push(x, y, z);
 				uv.push(x / 104, d / 100);
@@ -2497,7 +2495,7 @@ export function valley(root, glow, olympia=false, streets=false, alpine) {
 		geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
 		geo.setIndex(idx);
 		geo.computeVertexNormals();
-		mesh(geo, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, map: forestMap }));
+		mesh(geo, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, map: forestMap })).userData.ridge=true;
 		for (let i = 0; i < 27700; i++) {
 			const x = rnd() * 2540 - 1440,
 				d = 14 + Math.pow(rnd(), 1.38) * 484;
@@ -2557,7 +2555,15 @@ export function valley(root, glow, olympia=false, streets=false, alpine) {
 		}
 		strip.setIndex(indices);
 		strip.boundingSphere=bounds.getBoundingSphere(new T.Sphere());
-		mesh(strip,peakMat,-1770,0,-1810).rotation.y=.82;
+		if(window.ride.compact){
+   const low=[]
+   for(let row=0;row<120;row+=2)for(let col=start;col<start+52;col+=2){
+    const i=row*521+col
+    low.push(i,i+1042,i+2,i+1042,i+1044,i+2)
+   }
+   strip.setIndex(low)
+  }
+  const ridge=mesh(strip,peakMat,-1770,0,-1810);ridge.rotation.y=.82;ridge.userData.ridge=true;
 	}
 
 	// Stone inlay, café terraces and flower beds.
@@ -3693,7 +3699,15 @@ export function valley(root, glow, olympia=false, streets=false, alpine) {
 	}
 	if(alpine)alpine.lanterns={value:quayLights(lights)};
 	const canopies=[];
-	function instantiate({geo,mat,items,tier}){
+	function instantiate({geo,mat,items,tier,packed}){
+   if(packed){
+    const m=new T.InstancedMesh(geo,mat,packed.length/19)
+    m.instanceMatrix.array.set(packed.subarray(0,m.count*16))
+    m.instanceColor=new T.InstancedBufferAttribute(packed.slice(m.count*16),3)
+    m.castShadow=mat!==deckGlow&&mat!==deckBulb&&mat!==holidayLight&&mat!==holidayHalo&&mat!==cedar&&mat!==lit&&mat!==needles&&mat!==twigs&&mat!==leaf&&mat!==contact&&mat!==amber
+    m.receiveShadow=true
+    valleyGroup.add(m);return m
+   }
 		const m = new T.InstancedMesh(geo, mat, items.length);
 		items.forEach(([a, c], i) => {
 			m.setMatrixAt(i, a);
@@ -3705,14 +3719,31 @@ export function valley(root, glow, olympia=false, streets=false, alpine) {
 		if(!tier&&(mat===needles||mat===twigs||mat===leaf))canopies.push({m,total:items.length});
 		return m;
 	}
-	const blocks=[];
+	const firCards=new Map()
+  const blocks=[];
 	for(const batch of batches.values()){
-		if(batch.tier)ornaments.push({...batch,m:null,range:batch.tier===1?145:262});
+		if(batch.tier){
+    const n=batch.items.length,packed=new Float32Array(n*19)
+    batch.items.forEach(([a,c],i)=>{a.toArray(packed,16*i);c.toArray(packed,n*16+3*i)})
+    batch.items=null
+    ornaments.push({...batch,packed,m:null,range:batch.tier===1?145:262})
+   }
 		else {
 			const mesh=instantiate(batch);
 			if(streets){
 				mesh.computeBoundingSphere();
-				blocks.push(mesh);
+				blocks.push(mesh)
+    if(/^winter-fir-(volume|full)-/.test(mesh.geometry.name)){
+     const cards=new T.InstancedMesh(card,needles,mesh.count*2),node=new T.Object3D()
+     const v=new T.Vector3(),q=new T.Quaternion(),scale=new T.Vector3(),matrix=new T.Matrix4()
+     for(let j=0;j<mesh.count;j++){
+      mesh.getMatrixAt(j,matrix);matrix.decompose(v,q,scale)
+      node.position.copy(v);node.position.y+=scale.y*.494;node.scale.set(scale.x*.62,scale.y,1)
+      node.rotation.y=j*.41
+      for(let i=0;i<2;i++){node.rotation.y+=PI*.5;node.updateMatrix();cards.setMatrixAt(j*2+i,node.matrix)}
+     }
+     cards.visible=false;firCards.set(mesh,cards);root.add(cards)
+    }
 			}
 		}
 	}
@@ -3725,18 +3756,31 @@ export function valley(root, glow, olympia=false, streets=false, alpine) {
 		const foliageDensity=eye.y>680?.24:eye.y>350?.48:eye.y>165?.76:1;
 		for(const {m,total} of canopies)m.count=Math.ceil(total*foliageDensity);
 		// Cull only whole spatial batches. Large slopes, bridges and rails span many cells.
-		const reach=510+Math.max(0,eye.y-34)*3;
+		const phone=window.ride.economy
+  for(const {obj,sphere} of local){
+   const r=sphere.radius
+   obj.visible=eye.distanceToSquared(sphere.center)<((phone?1:1.7)*Math.min(420,76+14*r)+r)**2
+  }
+  const reach=510+Math.max(0,eye.y-34)*3;
 		for(const mesh of blocks){
 			const {center,radius}=mesh.boundingSphere;
-			mesh.visible=eye.distanceToSquared(center)<(reach+radius)**2;
+			const cards=firCards.get(mesh)
+   if(cards){
+    const d=eye.distanceTo(center)-radius
+    const near=d<(phone?32:79)
+    mesh.visible=near;cards.visible=!near&&d<(phone?390:610)
+    continue
+   }
+   const limit=mesh.userData.reach
+   mesh.visible=eye.distanceToSquared(center)<(radius+(limit?(phone?limit:Math.min(reach,limit*1.65)):reach))**2;
 		}
 		const pending=[];
 		for(const cell of ornaments){
-			const ds=hypot(eye.x-cell.cx,eye.z-cell.cz,eye.y*.7),wanted=ds<cell.range;
+			const ds=hypot(eye.x-cell.cx,eye.z-cell.cz,eye.y*.7),range=phone?(cell.tier===1?92:139):cell.range,wanted=ds<range;
 			if(wanted&&!cell.m){pending.push({cell,score:ds-(cell.priority?17:0)});continue;}
 			if(!cell.m)continue;
-			if(ds>cell.range+66&&!outskirts.arrival?.warming){cell.m.removeFromParent();cell.m.dispose();cell.m=null;}
-			else cell.m.visible=wanted||ds<cell.range+14&&cell.m.visible;
+			if(ds>range+66&&!outskirts.arrival?.warming){cell.m.removeFromParent();cell.m.dispose();cell.m=null;}
+			else cell.m.visible=wanted||ds<range+14&&cell.m.visible;
 		}
 		pending.sort((a,b)=>a.score-b.score);
 		for(const {cell} of pending.slice(0,22))cell.m=instantiate(cell);
@@ -3811,7 +3855,28 @@ export function valley(root, glow, olympia=false, streets=false, alpine) {
 			}
 		}
 	}
-	const stations=createStations(root);
+	// Keep the real skyline mesh and the lights independent of district visibility.
+ const valleyGroup=new T.Group(),local=[]
+ valleyGroup.updateMatrixWorld=function(force){if(this.visible)T.Group.prototype.updateMatrixWorld.call(this,force)}
+ valleyGroup.name='Valley'
+ for(const obj of [...root.children]){
+  if(obj.isLight||obj.userData.ridge)continue
+  valleyGroup.add(obj)
+  if(!obj.isMesh||obj.isInstancedMesh||!obj.visible||obj.children.length)continue
+  const geo=obj.geometry
+  if(!geo.boundingSphere)geo.computeBoundingSphere()
+  obj.updateMatrix()
+  const sphere=geo.boundingSphere.clone().applyMatrix4(obj.matrix)
+  if(sphere.radius<95)local.push({obj,sphere})
+ }
+ root.add(valleyGroup)
+ for(const m of blocks){
+  const {radius}=m.boundingSphere
+  if(radius>220)continue
+  const heavy=m.geometry.attributes.position.count>1000
+  m.userData.reach=heavy?104:m.geometry===boxGeo?442:238
+ }
+ const stations=createStations(root);
  const works=roadworks(root,outskirts.spawnRoadCar);
  const route=highway(root,hillside,{needles,twigs,card,forestMap,spawn:outskirts.spawnRoadCar,streets},new URLSearchParams(location.search).get("quality")??"HIGH");
     const ads=streets?advertising(root,courtSolid,walkFree,fashionSite):null;
@@ -3844,7 +3909,18 @@ export function valley(root, glow, olympia=false, streets=false, alpine) {
 		doors,
 		tick(t, night, eye, seconds, player, camera, dusk=Number(night)) {
             route.tick(eye,t,night,dusk);stations.tick(eye,night);works.tick(eye,night);
-			stream(t,eye);
+			const dist=hypot(Math.max(0,Math.abs(eye.x+270)-855),Math.max(0,Math.abs(eye.z)-210),eye.y)
+   const range=window.ride.economy?365:560
+   const show=dist<range+(valleyGroup.visible?55:0)
+   route.skyline.visible=!show&&dist<1800
+   if(!show&&valleyGroup.visible){
+    for(const cell of ornaments)if(cell.m){
+     cell.m.removeFromParent();cell.m.dispose();cell.m=null
+    }
+   }
+   valleyGroup.visible=show
+   if(!show)return
+   stream(t,eye);
 			if(landmark)landmark.gear.rotation.z=-t*.105;
 			ads?.update(t,night,camera);
 			resortFront?.tick(t,night,eye,player,Boolean(outskirts.arrival?.warming||outskirts.arrival?.bus&&document.body.classList.contains('arriving')));
@@ -5586,14 +5662,14 @@ function districts({
 		train.rotation.y=align.angle;
 		roadInfo.railTerminal=terminalState;
 		return (seconds,eye)=>{
-			spare.visible=!eye||hypot(eye.x-spX,eye.z-spZ,eye.y*.6)<710;
+			spare.visible=!eye||hypot(eye.x-spX,eye.z-spZ,eye.y*.6)<(window.ride.economy?233:460);
 			const st=arrival.train?{...lastochkaAt(123),u:arrival.train.u}:lastochkaAt(seconds);
             for(const leaf of leaves)leaf.position.x=leaf.userData.home+leaf.userData.side*.69*(arrival.train?.open??0);
             updateBoard(st,seconds);
 			roadInfo.rail=st?{service:st.run.n,from:st.run.from,state:st.phase,position:+st.u.toFixed(1)}:null;
 			if(!st){train.visible=false;return;}
 			const [x,z]=align.at(st.u,0);
-			train.position.set(x,.04,z);train.visible=!eye||hypot(eye.x-x,eye.z-z,eye.y*.65)<1300;
+			train.position.set(x,.04,z);train.visible=!eye||hypot(eye.x-x,eye.z-z,eye.y*.65)<(window.ride.economy?305:625);
 		};
 	}
 

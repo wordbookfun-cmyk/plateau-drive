@@ -8,9 +8,9 @@ import {
 	inside,
 	frame,
 	solid,
-} from "./plateau-model.js";
-import { surface } from "./alpine.js";
-import { dusk, kit } from "./plateau-kit.js";
+} from "./plateau-model.js?v=4";
+import { surface } from "./alpine.js?v=4";
+import { dusk, kit } from "./plateau-kit.js?v=4";
 const { min, max, hypot, ceil, sin, cos } = Math;
 const ways = roads.filter((r) => !r.tunnel),
 	lots = parking.filter((p) => !p.under);
@@ -227,14 +227,14 @@ export function groundMaterial(x, z, _powder, quality) {
 	// resident. Queue at most one non-urgent upload per simulation frame.
 	const overview = m.map;
 	m.userData.update = (eye, scale=quality, budget) => {
-		if (!light.value) light.value = make(x, z, 256, true);
+		if (!light.value) light.value = make(x, z, window.ride.compact?128:256, true);
 		const d = hypot(x + 72 - eye.x, z + 72 - eye.z) / max(.76,scale);
 		const high = m.map !== overview;
 		const n = window.ride.touch ? (scale < .8 ? 384 : 512) : scale < .8 ? 512 : 1024;
 		if (d >= (high ? 301 : 252)) {
 			if (high) {
-				m.map.dispose();
-				m.map = overview;
+				m.map.dispose();m.map.image.width=m.map.image.height=1;
+    m.map = overview;
 			}
 			return;
 		}
@@ -247,7 +247,7 @@ export function groundMaterial(x, z, _powder, quality) {
 		}
 	};
 	function promote(n) {
-		if (m.map !== overview) m.map.dispose();
+		if (m.map !== overview){m.map.dispose();m.map.image.width=m.map.image.height=1}
 		m.map = make(x, z, n, false);
 	}
 	return m;

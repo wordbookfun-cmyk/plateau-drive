@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#0b0c14"><meta name="apple-mobile-web-app-capable" content="yes"><title>Плато • Свободный заезд</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ddff37' d='M1 27L16 4l15 23H21l-5-9-5 9z'/%3E%3C/svg%3E"><link rel="stylesheet" href="/plateau-drive/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ddff37' d='M1 27L16 4l15 23H21l-5-9-5 9z'/%3E%3C/svg%3E"><link rel="stylesheet" href="/plateau-drive/style.css?v=4">
 <script type="importmap">{"imports":{"three":"/plateau-drive/three/build/three.module.js","three/addons/":"/plateau-drive/three/examples/jsm/"}}</script></head>
 <body><div id="app" hidden></div><div id="tip" hidden></div>
 <main id="lobby">
 <header><b><i></i> LOLZTOWN</b><a href="/plateau-drive/credits.txt" target="_blank">АВТОРЫ ↗</a></header>
 <div id="title"><span>РОЗА ХУТОР　 /　 43°39′ N</span><h1>ПЛАТО</h1><strong>СВОБОДНЫЙ ЗАЕЗД</strong></div>
 <form id="setup">
-<div id="presets"><button type="button" data-at="08:20">Утро</button><button type="button" data-at="12:24">День</button><button type="button" data-at="17:35">Закат</button><button type="button" data-at="23:00">Ночь</button></div>
+<button id="recover" type="button" hidden></button><div id="presets"><button type="button" data-at="08:20">Утро</button><button type="button" data-at="12:24">День</button><button type="button" data-at="17:35">Закат</button><button type="button" data-at="23:00">Ночь</button></div>
 <section>
 <label>АВТОМОБИЛЬ<select id="car"><option value="4">BMW 525i · E34</option><option value="1">Mercedes E 350</option><option value="3">Lada Priora</option><option value="0">Нива 1600</option><option value="2">ВАЗ-2105</option></select></label>
 <label>СТАРТ<select id="road"><option value="7">Роза Плато</option><option value="3">Спуск в долину</option><option value="2">Серпантин</option><option value="1">Подъём</option><option value="0">Роза Хутор</option><option value="5">АЗС · Горы</option></select></label>
@@ -29,5 +29,5 @@
 <div id="steer"><button data-key="KeyA" aria-label="Влево">‹</button><button data-key="KeyD" aria-label="Вправо">›</button></div>
 <div id="pedals"><button data-key="Space">РУЧНИК</button><button data-key="KeyS">ТОРМОЗ</button><button data-key="KeyW">ГАЗ</button></div>
 </aside>
-<dialog id="menu"><h2>ПАУЗА</h2><small id="stats"></small><label>ВРЕМЯ<input type="time" id="change"></label><button id="resume">Продолжить</button><button id="reset">Вернуть на трассу</button><button id="effects">Камера и плёнка</button><button id="exit">К выбору машины</button><small>Остановись и нажми тормоз ещё раз для заднего хода</small></dialog>
-<script type="module" src="/plateau-drive/hud.js"></script></body></html>
+<dialog id="menu"><h2>ПАУЗА</h2><small id="stats"></small><small id="telemetry"></small><label>ВРЕМЯ<input type="time" id="change"></label><button id="resume">Продолжить</button><button id="reset">Вернуть на трассу</button><button id="effects">Камера и плёнка</button><button id="exit">К выбору машины</button><small>Остановись и нажми тормоз ещё раз для заднего хода</small></dialog>
+<script type="module" src="/plateau-drive/hud.js?v=4"></script></body></html>
